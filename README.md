@@ -2,7 +2,7 @@
 
 Minimal Vimium-style keyboard navigation for Safari on macOS.
 
-Keys: `j/k` scroll, `d/u` half page, `gg/G` top/bottom, `H/L` back/forward, `J/K` prev/next tab, `x` close tab, `f/F` link hints (current/new tab), `/` find, `n/N` next/prev match, `yy` copy URL, `Esc` cancel. Keys are ignored inside text fields.
+Keys: `j/k` scroll, `d/u` half page, `gg/G` top/bottom, `H/L` back/forward, `J/K` prev/next tab, `x` close tab, `f/F` link hints (current/new tab), `/` find, `n/N` next/prev match, `yy` copy URL, `r` reload, `Esc` cancel. Keys are ignored inside text fields.
 
 ## Build
 

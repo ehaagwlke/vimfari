@@ -18,7 +18,7 @@
     ['Tabs', [['prevTab', 'Previous tab', 'J'], ['nextTab', 'Next tab', 'K'], ['closeTab', 'Close tab', 'x']]],
     ['Links', [['hints', 'Link hints (current tab)', 'f'], ['hintsNewTab', 'Link hints (new background tab)', 'F']]],
     ['Find', [['find', 'Find in page', '/'], ['findNext', 'Next match', 'n'], ['findPrev', 'Previous match', 'N']]],
-    ['Other', [['copyUrl', 'Copy page URL', 'yy']]]
+    ['Other', [['copyUrl', 'Copy page URL', 'yy'], ['reload', 'Reload page', 'r']]]
   ];
   const ACTIONS = GROUPS.flatMap(([group, rows]) =>
     rows.map(([id, label, keys]) => ({ id, group, label, defaults: [keys] })));

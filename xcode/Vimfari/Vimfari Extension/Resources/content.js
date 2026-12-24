@@ -254,7 +254,8 @@
     find: () => openFindBar(),
     findNext: () => { if (lastQuery) { try { window.find(lastQuery, false, false, true); } catch (err) { /* ignore */ } } },
     findPrev: () => { if (lastQuery) { try { window.find(lastQuery, false, true, true); } catch (err) { /* ignore */ } } },
-    copyUrl: () => copyUrl()
+    copyUrl: () => copyUrl(),
+    reload: () => location.reload()
   };
 
   /** Run a bound action id; an id with no implementation is still consumed. */
