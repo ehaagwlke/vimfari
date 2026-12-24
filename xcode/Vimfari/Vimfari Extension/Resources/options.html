@@ -47,6 +47,7 @@
   header { position: relative; padding: 56px 0 0; }
   h1 { font-family: var(--mono); font-weight: 700; font-size: clamp(1.8rem, 5.5vw, 2.4rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
   h1 span { color: var(--accent); font-weight: 400; }
+  .version { font-family: var(--mono); font-size: 0.8rem; font-weight: 400; color: var(--fg-muted); letter-spacing: 0; margin-left: 6px; }
   .lead { margin: 0 0 28px; color: var(--fg-muted); font-size: 1rem; }
 
   .controls { position: absolute; top: 14px; right: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -84,6 +85,8 @@
   form.editor { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; }
   input.seq-input { font-family: var(--mono); font-size: 0.86rem; width: 6ch; padding: 4px 6px; text-align: center; color: var(--fg); background: var(--bg); border: 1px solid var(--accent); border-radius: 6px; appearance: none; -webkit-appearance: none; }
   input.seq-input:focus { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+  select.action-select { font: inherit; font-size: 0.86rem; max-width: 100%; padding: 4px 6px; color: var(--fg); background: var(--bg); border: 1px solid var(--accent); border-radius: 6px; }
+  select.action-select:focus { outline: none; box-shadow: 0 0 0 2px var(--accent); }
   .editor-ok, .editor-cancel { appearance: none; -webkit-appearance: none; border: 1px solid var(--rule); background: var(--bg); color: var(--fg-muted); font: inherit; font-size: 0.82rem; line-height: 1; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; }
   .editor-ok:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-soft); }
   .editor-cancel:hover { border-color: var(--danger); color: var(--danger); background: var(--bg-soft); }
@@ -91,6 +94,7 @@
   p.input-error { margin: 2px 0 0; }
 
   .row-empty { color: var(--fg-muted); font-style: italic; font-size: 0.9rem; }
+  .add-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin: 0 0 8px; }
   .add-btn, .row-reset { appearance: none; -webkit-appearance: none; border: 1px solid var(--rule); background: transparent; color: var(--fg-muted); font: inherit; font-size: 0.82rem; font-weight: 600; line-height: 1.2; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
   .add-btn:hover { border-color: var(--accent); color: var(--accent); }
   .row-reset { border-style: dashed; }
@@ -117,6 +121,7 @@
     .controls { top: 8px; left: 0; justify-content: flex-start; }
     .row { grid-template-columns: 1fr; gap: 6px; padding: 12px 0; }
     .row-body { gap: 6px; }
+    form.editor select.action-select { width: 100%; }
     .group-title, section.notes h2 { letter-spacing: 0.12em; }
   }
 </style>
@@ -130,11 +135,13 @@
       <div class="seg" role="group" aria-label="Theme / 主题"><button type="button" data-theme-choice="auto" aria-pressed="false" data-i18n="theme.auto">Auto</button><button type="button" data-theme-choice="light" aria-pressed="false" data-i18n="theme.light">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="theme.dark">Dark</button></div>
       <div class="seg" role="group" aria-label="Language / 语言"><button type="button" data-lang-choice="en" aria-pressed="false">EN</button><button type="button" data-lang-choice="zh" aria-pressed="false">中文</button></div>
     </div>
-    <h1>Vimfari <span data-i18n="head.suffix">settings</span></h1>
+    <h1>Vimfari <span data-i18n="head.suffix">settings</span> <small id="version" class="version"></small></h1>
     <p class="lead" data-i18n="head.lead">Add, change or remove keyboard shortcuts. Changes save automatically and apply to open tabs.</p>
   </header>
 
   <div id="problems" role="alert" hidden></div>
+
+  <div id="add-bar" class="add-bar"><button id="add-shortcut" type="button" class="add-btn" data-i18n="ui.addShortcut">+ Add shortcut</button><div id="add-form-slot"></div></div>
 
   <main id="groups"></main>
 

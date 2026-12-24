@@ -12,4 +12,4 @@ xcodebuild -project "xcode/Vimfari/Vimfari.xcodeproj" -scheme Vimfari \
   DEVELOPMENT_TEAM=<your team id> build
 ```
 
-Copy the built app to `~/Applications`, open it once, then enable it in Safari → Settings → Extensions.
+Or run `DEVELOPMENT_TEAM=<your team id> scripts/install.sh`: it builds, installs the single copy into `~/Applications`, removes the build folder, re-registers the extension with Safari and opens the app once. Then enable it in Safari → Settings → Extensions.
