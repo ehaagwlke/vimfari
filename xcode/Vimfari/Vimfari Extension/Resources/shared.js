@@ -16,7 +16,8 @@
       ['halfPageUp', 'Half page up', 'u'], ['scrollTop', 'Scroll to top', 'gg'], ['scrollBottom', 'Scroll to bottom', 'G']]],
     ['History', [['back', 'Go back', 'H'], ['forward', 'Go forward', 'L']]],
     ['Tabs', [['prevTab', 'Previous tab', 'J'], ['nextTab', 'Next tab', 'K'], ['closeTab', 'Close tab', 'x']]],
-    ['Links', [['hints', 'Link hints (current tab)', 'f'], ['hintsNewTab', 'Link hints (new background tab)', 'F']]],
+    ['Links', [['hints', 'Link hints (current tab)', 'f'], ['hintsNewTab', 'Link hints (new background tab)', 'F'],
+      ['focusInput', 'Focus first input', 'gi']]],
     ['Find', [['find', 'Find in page', '/'], ['findNext', 'Next match', 'n'], ['findPrev', 'Previous match', 'N']]],
     ['Other', [['copyUrl', 'Copy page URL', 'yy'], ['reload', 'Reload page', 'r']]]
   ];

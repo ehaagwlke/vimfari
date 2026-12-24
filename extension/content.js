@@ -286,6 +286,57 @@
     return false;
   }
 
+  // ------------------------------------------------------------ focus input --
+  const INPUT_SELECTOR =
+    'input:not([type]), input[type="text"], input[type="search"], input[type="email"], ' +
+    'input[type="url"], input[type="tel"], input[type="password"], input[type="number"], ' +
+    'textarea, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
+
+  /**
+   * Focus the first usable text field. Fields that are enabled, editable, visible and at least
+   * partly inside the viewport without being covered are preferred; otherwise every visible
+   * field in document order is used. (Tab moves on to the next field; while a field has focus
+   * Vimfari ignores keys, so there is no "press again" to cycle.)
+   */
+  function focusInput() {
+    let nodes;
+    try { nodes = document.querySelectorAll(INPUT_SELECTOR); } catch (err) { nodes = []; }
+
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const usable = [];
+    for (const el of nodes) {
+      if (el.disabled || el.readOnly) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;   // zero-size => invisible
+      const cs = window.getComputedStyle(el);
+      if (!cs || cs.visibility === 'hidden' || cs.visibility === 'collapse' || cs.display === 'none') continue;
+      const inView = rect.bottom > 0 && rect.right > 0 && rect.top < vh && rect.left < vw;
+      usable.push({ el, rect, inView });
+    }
+    if (!usable.length) { showToast('No inputs'); return; }
+
+    let list = usable.filter((c) => c.inView && anchorOf(c.el, c.rect));
+    if (!list.length) list = usable;                       // nothing on screen: fall back
+
+    const el = list[0].el;
+    el.focus();                                            // let the browser scroll it into view
+
+    if (el.isContentEditable) {
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);                             // caret at the very end
+        const sel = window.getSelection();
+        if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+      } catch (err) { /* ignore */ }
+    } else if (typeof el.value === 'string') {
+      try {
+        const n = el.value.length;
+        el.setSelectionRange(n, n);                        // caret at the end
+      } catch (err) { /* some input types throw here */ }
+    }
+  }
+
   // ------------------------------------------------------------- normal mode --
   // What each keymap action does, keyed by the action ids in Vimfari.ACTIONS.
   const ACTIONS_IMPL = {
@@ -306,7 +357,8 @@
     findNext: () => { if (lastQuery) { try { window.find(lastQuery, false, false, true); } catch (err) { /* ignore */ } } },
     findPrev: () => { if (lastQuery) { try { window.find(lastQuery, false, true, true); } catch (err) { /* ignore */ } } },
     copyUrl: () => copyUrl(),
-    reload: () => location.reload()
+    reload: () => location.reload(),
+    focusInput: () => focusInput()
   };
 
   /** Run a bound action id; an id with no implementation is still consumed. */

@@ -50,6 +50,7 @@
     'action.findPrev': { en: 'Previous match', zh: '上一个匹配' },
     'action.copyUrl': { en: 'Copy page URL', zh: '复制页面网址' },
     'action.reload': { en: 'Reload page', zh: '重新加载页面' },
+    'action.focusInput': { en: 'Focus first input', zh: '聚焦第一个输入框' },
     'ui.unbound': { en: 'unbound', zh: '未绑定' },
     'ui.add': { en: '+ Add', zh: '+ 添加' },
     'ui.add.aria': { en: 'Add shortcut for {label}', zh: '为{label}添加快捷键' },
