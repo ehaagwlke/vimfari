@@ -13,7 +13,7 @@
   const TOAST_MS = 1200;               // toast auto-remove delay
   const HINT_SELECTOR =
     'a[href], button, input:not([type="hidden"]), select, textarea, ' +
-    '[role="button"], [role="link"], [onclick], [tabindex]:not([tabindex="-1"])';
+    'summary, [role="button"], [role="link"], [onclick], [tabindex]:not([tabindex="-1"])';
 
   // ------------------------------------------------------------------ state --
   // Keymap index: exact sequence -> action id, plus proper prefixes of every
@@ -165,33 +165,11 @@
     return codes;
   }
 
-  /** Starting hints must not move the page: undo any jump that no user input caused. */
-  let scrollGuard = null;
-  const GUARD_MS = 800;
-  function stopScrollGuard() {
-    if (!scrollGuard) return;
-    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach((t) => window.removeEventListener(t, stopScrollGuard, true));
-    window.removeEventListener('scroll', onGuardScroll, true);
-    clearTimeout(scrollGuard.timer); scrollGuard = null;
-  }
-  function onGuardScroll() {
-    if (scrollGuard && (window.scrollX !== scrollGuard.x || window.scrollY !== scrollGuard.y)) {
-      try { window.scrollTo({ left: scrollGuard.x, top: scrollGuard.y, behavior: 'instant' }); }
-      catch (err) { window.scrollTo(scrollGuard.x, scrollGuard.y); }
-    }
-  }
-  function startScrollGuard() {
-    stopScrollGuard();
-    scrollGuard = { x: window.scrollX, y: window.scrollY, timer: setTimeout(stopScrollGuard, GUARD_MS) };
-    window.addEventListener('scroll', onGuardScroll, true);
-    // Any real input from the user ends the guard, so deliberate scrolling is never undone.
-    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach((t) => window.addEventListener(t, stopScrollGuard, true));
-  }
-
   function exitHints() {
     if (!hintMode) return;
     window.removeEventListener('scroll', onHintViewChange, true);
     window.removeEventListener('resize', onHintViewChange, true);
+    clearTimeout(hintMode.settle);
     hintMode.overlay.remove(); hintMode = null;
   }
 
@@ -209,7 +187,11 @@
   }
 
   function onHintViewChange() {
-    if (hintMode && !hintMode.frame) hintMode.frame = window.requestAnimationFrame(placeHints);
+    if (!hintMode) return;
+    if (!hintMode.frame) hintMode.frame = window.requestAnimationFrame(placeHints);
+    // Once scrolling settles, label what is on screen now (unless a code is half typed).
+    clearTimeout(hintMode.settle);
+    hintMode.settle = setTimeout(() => { if (hintMode && !hintMode.typed) startHints(hintMode.newTab); }, 180);
   }
 
   /** Hide labels whose code no longer starts with the typed prefix. */
@@ -234,9 +216,8 @@
 
   function startHints(newTab) {
     exitHints();
-    startScrollGuard();
     const targets = collectTargets();
-    if (!targets.length) { stopScrollGuard(); showToast('No links'); return; }
+    if (!targets.length) { showToast('No links'); return; }
 
     const codes = hintCodes(targets.length);
     const overlay = document.createElement('div');
