@@ -44,6 +44,11 @@
   --color-key: oklch(25% 0.03 262);
   --color-key-edge: oklch(38% 0.035 262);
   --color-warn: oklch(78% 0.13 75);
+  --color-syn-cmd: oklch(78% 0.13 258);
+  --color-syn-flag: oklch(78% 0.1 205);
+  --color-syn-string: oklch(78% 0.12 150);
+  --color-syn-path: oklch(88% 0.015 255);
+  --color-syn-var: oklch(80% 0.12 75);
 }
 
 :root[data-theme="light"] {
@@ -60,6 +65,11 @@
   --color-key: oklch(100% 0 0);
   --color-key-edge: oklch(80% 0.015 255);
   --color-warn: oklch(55% 0.15 60);
+  --color-syn-cmd: oklch(42% 0.17 262);
+  --color-syn-flag: oklch(44% 0.11 205);
+  --color-syn-string: oklch(42% 0.12 150);
+  --color-syn-path: oklch(30% 0.03 260);
+  --color-syn-var: oklch(46% 0.14 55);
 }
 
 :root[data-theme="dark"] {
@@ -76,4 +86,9 @@
   --color-key: oklch(25% 0.03 262);
   --color-key-edge: oklch(38% 0.035 262);
   --color-warn: oklch(78% 0.13 75);
+  --color-syn-cmd: oklch(78% 0.13 258);
+  --color-syn-flag: oklch(78% 0.1 205);
+  --color-syn-string: oklch(78% 0.12 150);
+  --color-syn-path: oklch(88% 0.015 255);
+  --color-syn-var: oklch(80% 0.12 75);
 }

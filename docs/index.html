@@ -225,7 +225,7 @@
         <span class="stage" aria-hidden="true">2.0</span>
         <div class="step-body">
           <span data-i18n="install.step2">Open Terminal and remove the quarantine flag:</span>
-          <pre><code>xattr -dr com.apple.quarantine /Applications/Vimfari.app</code></pre>
+          <pre class="cli"><code>xattr -dr com.apple.quarantine /Applications/Vimfari.app</code></pre>
         </div>
       </li>
       <li>
@@ -253,14 +253,14 @@
           <span class="stage" aria-hidden="true">1.0</span>
           <div class="step-body">
             <span data-i18n="src.step1">Clone the repository.</span>
-            <pre><code>git clone https://github.com/ehaagwlke/vimfari.git</code></pre>
+            <pre class="cli"><code>git clone https://github.com/ehaagwlke/vimfari.git</code></pre>
           </div>
         </li>
         <li>
           <span class="stage" aria-hidden="true">2.0</span>
           <div class="step-body">
             <span data-i18n-html="src.step2">Build it, replacing <code class="inline">&lt;your team id&gt;</code> with your own Apple developer team identifier.</span>
-            <pre><code>xcodebuild -project "xcode/Vimfari/Vimfari.xcodeproj" -scheme Vimfari -configuration Debug -derivedDataPath xcode/build -allowProvisioningUpdates DEVELOPMENT_TEAM=&lt;your team id&gt; build</code></pre>
+            <pre class="cli"><code>xcodebuild -project "xcode/Vimfari/Vimfari.xcodeproj" -scheme Vimfari -configuration Debug -derivedDataPath xcode/build -allowProvisioningUpdates DEVELOPMENT_TEAM=&lt;your team id&gt; build</code></pre>
           </div>
         </li>
         <li>

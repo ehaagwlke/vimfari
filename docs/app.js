@@ -54,7 +54,8 @@
       'src.step2': 'Build it, replacing <code class="inline">&lt;your team id&gt;</code> with your own Apple developer team identifier.',
       'src.step3': 'Copy the built <code class="inline">Vimfari.app</code> from <code class="inline">xcode/build/Build/Products/Debug</code> to <code class="inline">~/Applications</code> and open it once.',
       'src.note': 'After rebuilding, delete the copy in the build folder so Safari does not list a duplicate.',
-      'footer.note': 'Vimfari is a small open-source project. <a href="https://github.com/ehaagwlke/vimfari">Source on GitHub</a>.'
+      'footer.note': 'Vimfari is a small open-source project. <a href="https://github.com/ehaagwlke/vimfari">Source on GitHub</a>.',
+      'cli.copy': 'Copy', 'cli.copied': 'Copied', 'cli.failed': 'Copy failed', 'cli.copyAria': 'Copy command'
     },
     zh: {
       'doc.title': 'Vimfari — 适用于 Safari 的 Vim 按键',
@@ -104,7 +105,8 @@
       'src.step2': '然后构建，把 <code class="inline">&lt;your team id&gt;</code> 换成你自己的 Apple 开发者团队标识符。',
       'src.step3': '把构建出的 <code class="inline">Vimfari.app</code> 从 <code class="inline">xcode/build/Build/Products/Debug</code> 复制到 <code class="inline">~/Applications</code>，并打开一次。',
       'src.note': '重新构建后，请删除构建文件夹中的那份副本，以免 Safari 列出重复的扩展。',
-      'footer.note': 'Vimfari 是一个小型开源项目。<a href="https://github.com/ehaagwlke/vimfari">GitHub 上的源码</a>。'
+      'footer.note': 'Vimfari 是一个小型开源项目。<a href="https://github.com/ehaagwlke/vimfari">GitHub 上的源码</a>。',
+      'cli.copy': '复制', 'cli.copied': '已复制', 'cli.failed': '复制失败', 'cli.copyAria': '复制命令'
     }
   };
 
@@ -169,6 +171,7 @@
     });
 
     renderReadout();
+    each('.cli-wrap > .copy-btn', refreshCopyBtn);
   }
 
   each('[data-lang-choice]', function (el) {
@@ -318,9 +321,99 @@
     if (e.key === 'Shift' && !inField(e.target)) setLayer('base');
   });
 
+  /* ---------- cli blocks ---------- */
+  var CLI_TOKEN = /("[^"]*"|'[^']*'|<[^>]*>)/g;  /* quoted strings and <placeholders>, spaces included */
+
+  function wordKind(w) {
+    if (/^-[A-Za-z-]/.test(w)) return 'flag';
+    if (/^\$\{?\w+\}?$/.test(w) || /<[^>]+>/.test(w)) return 'var';
+    return (w.indexOf('/') > -1 || /^[~.]/.test(w)) ? 'path' : null;
+  }
+
+  /* rebuild a <code> block from text nodes and <span class="tok tok-X">; textContent is unchanged */
+  function highlight(codeEl) {
+    var text = codeEl.textContent, pieces = [], first = true;
+    function words(chunk) {
+      var re = /\S+/g, last = 0, m, kind;
+      while ((m = re.exec(chunk))) {
+        if (m.index > last) pieces.push([chunk.slice(last, m.index), null]);
+        kind = first ? 'cmd' : wordKind(m[0]); first = false;
+        pieces.push([m[0], kind]); last = m.index + m[0].length;
+      }
+      if (last < chunk.length) pieces.push([chunk.slice(last), null]);
+    }
+    CLI_TOKEN.lastIndex = 0; var last = 0, m;
+    while ((m = CLI_TOKEN.exec(text))) {
+      words(text.slice(last, m.index));
+      pieces.push([m[0], first ? 'cmd' : (m[0].charAt(0) === '<' ? 'var' : 'string')]);
+      first = false; last = m.index + m[0].length;
+    }
+    words(text.slice(last));
+    while (codeEl.firstChild) codeEl.removeChild(codeEl.firstChild);
+    for (var i = 0; i < pieces.length; i++) {
+      var p = pieces[i];
+      if (!p[1]) { codeEl.appendChild(document.createTextNode(p[0])); continue; }
+      var span = codeEl.appendChild(document.createElement('span'));
+      span.className = 'tok tok-' + p[1]; span.textContent = p[0];
+    }
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea'), ok = false;
+    area.value = text; area.setAttribute('readonly', 'readonly');
+    area.style.cssText = 'position:fixed;top:-1000px;opacity:0'; document.body.appendChild(area);
+    try { area.select(); ok = document.execCommand('copy') === true; } catch (e) { ok = false; }
+    if (area.parentNode) area.parentNode.removeChild(area);
+    return ok;
+  }
+
+  function copyText(text, done) {
+    var clip = navigator.clipboard, pending = null;
+    if (clip && typeof clip.writeText === 'function' && window.isSecureContext !== false) {
+      try { pending = clip.writeText(text); } catch (e) { pending = null; }
+    }
+    if (!pending || typeof pending.then !== 'function') { done(fallbackCopy(text)); return; }
+    pending.then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+  }
+
+  function refreshCopyBtn(btn) {
+    var s = btn.copyState || null;
+    var key = s === 'copied' ? 'cli.copied' : s === 'failed' ? 'cli.failed' : 'cli.copy';
+    btn.textContent = pick(lang, key);
+    btn.setAttribute('aria-label', pick(lang, s ? key : 'cli.copyAria'));
+  }
+
+  function flashCopy(btn, ok) {
+    if (btn.copyTimer) clearTimeout(btn.copyTimer);
+    btn.copyState = ok ? 'copied' : 'failed'; btn.classList.toggle('is-copied', !!ok);
+    refreshCopyBtn(btn);
+    btn.copyTimer = setTimeout(function () {
+      btn.copyTimer = null; btn.copyState = null; btn.classList.remove('is-copied'); refreshCopyBtn(btn);
+    }, 1600);
+  }
+
+  function initCli() {
+    each('pre.cli', function (pre) {
+      var code = pre.querySelector('code');
+      if (!code) return;
+      pre.dataset.cmd = code.textContent;  /* stash the original before highlighting */
+      highlight(code);
+      var wrap = document.createElement('div');
+      wrap.className = 'cli-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      var btn = wrap.appendChild(document.createElement('button'));
+      btn.type = 'button'; btn.className = 'copy-btn'; btn.copyState = null; refreshCopyBtn(btn);
+      btn.addEventListener('click', function () {
+        copyText(pre.dataset.cmd || '', function (ok) { flashCopy(btn, ok); });
+      });
+    });
+  }
+
   /* ---------- startup ---------- */
 
   setLayer('base');
+  initCli();
   applyLang(detectLang());
   applyTheme(currentPref());
 })();
