@@ -1,4 +1,4 @@
-# Vimium Lite for Safari
+# Vimfari
 
 Minimal Vimium-style keyboard navigation for Safari on macOS.
 
@@ -7,7 +7,7 @@ Keys: `j/k` scroll, `d/u` half page, `gg/G` top/bottom, `H/L` back/forward, `J/K
 ## Build
 
 ```
-xcodebuild -project "xcode/Vimium Lite/Vimium Lite.xcodeproj" -scheme "Vimium Lite" \
+xcodebuild -project "xcode/Vimfari/Vimfari.xcodeproj" -scheme Vimfari \
   -configuration Debug -derivedDataPath xcode/build -allowProvisioningUpdates \
   DEVELOPMENT_TEAM=<your team id> build
 ```

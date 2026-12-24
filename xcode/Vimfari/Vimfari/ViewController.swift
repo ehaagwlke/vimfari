@@ -1,6 +1,6 @@
 //
 //  ViewController.swift
-//  Vimium Lite
+//  Vimfari
 //
 //  Created by 艾丁宝 on 2026/12/24.
 //
@@ -9,7 +9,7 @@ import Cocoa
 import SafariServices
 import WebKit
 
-let extensionBundleIdentifier = "local.vimiumlite.Extension"
+let extensionBundleIdentifier = "local.vimfari.Extension"
 
 class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHandler {
 

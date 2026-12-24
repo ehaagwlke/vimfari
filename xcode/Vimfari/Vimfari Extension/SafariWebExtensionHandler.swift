@@ -1,6 +1,6 @@
 //
 //  SafariWebExtensionHandler.swift
-//  Vimium Lite Extension
+//  Vimfari Extension
 //
 //  Created by 艾丁宝 on 2026/12/24.
 //

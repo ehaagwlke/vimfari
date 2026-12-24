@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Vimium Lite",
+  "name": "Vimfari",
   "version": "1.0",
   "description": "Keyboard navigation for Safari",
   "permissions": ["tabs"],

@@ -13,15 +13,15 @@
   "files": [
     {
       "kind": "group",
-      "path": "Vimium Lite",
+      "path": "Vimfari",
       "children": [
-        { "path": "AppDelegate.swift", "target-membership": [ "Vimium Lite/compile-sources" ] },
-        { "path": "ViewController.swift", "target-membership": [ "Vimium Lite/compile-sources" ] },
+        { "path": "AppDelegate.swift", "target-membership": [ "Vimfari/compile-sources" ] },
+        { "path": "ViewController.swift", "target-membership": [ "Vimfari/compile-sources" ] },
         {
           "kind": "variant-group",
           "name": "Main.storyboard",
           "target-membership": [
-            "Vimium Lite/resources",
+            "Vimfari/resources",
           ],
           "children": [
             {
@@ -29,7 +29,7 @@
             },
           ],
         },
-        { "path": "Assets.xcassets", "target-membership": [ "Vimium Lite/resources" ] },
+        { "path": "Assets.xcassets", "target-membership": [ "Vimfari/resources" ] },
         { "path": "Info.plist" },
         {
           "kind": "group",
@@ -39,7 +39,7 @@
               "kind": "variant-group",
               "name": "Main.html",
               "target-membership": [
-                "Vimium Lite/resources",
+                "Vimfari/resources",
               ],
               "children": [
                 {
@@ -47,46 +47,46 @@
                 },
               ],
             },
-            { "path": "Icon.png", "target-membership": [ "Vimium Lite/resources" ] },
-            { "path": "Style.css", "target-membership": [ "Vimium Lite/resources" ] },
-            { "path": "Script.js", "target-membership": [ "Vimium Lite/resources" ] },
+            { "path": "Icon.png", "target-membership": [ "Vimfari/resources" ] },
+            { "path": "Style.css", "target-membership": [ "Vimfari/resources" ] },
+            { "path": "Script.js", "target-membership": [ "Vimfari/resources" ] },
           ],
         },
       ],
     }, {
       "kind": "group",
-      "path": "Vimium Lite Extension",
+      "path": "Vimfari Extension",
       "children": [
         {
           "kind": "group",
-          "path": "<PROJECT>/Vimium Lite Extension",
+          "path": "<PROJECT>/Vimfari Extension",
           "name": "Resources",
           "children": [
-            { "path": "Resources/background.js", "target-membership": [ "Vimium Lite Extension/resources" ] },
-            { "path": "Resources/manifest.json", "target-membership": [ "Vimium Lite Extension/resources" ] },
-            { "path": "Resources/content.js", "target-membership": [ "Vimium Lite Extension/resources" ] },
+            { "path": "Resources/background.js", "target-membership": [ "Vimfari Extension/resources" ] },
+            { "path": "Resources/manifest.json", "target-membership": [ "Vimfari Extension/resources" ] },
+            { "path": "Resources/content.js", "target-membership": [ "Vimfari Extension/resources" ] },
           ],
         },
-        { "path": "SafariWebExtensionHandler.swift", "target-membership": [ "Vimium Lite Extension/compile-sources" ] },
+        { "path": "SafariWebExtensionHandler.swift", "target-membership": [ "Vimfari Extension/compile-sources" ] },
         { "path": "Info.plist" },
       ],
     }, {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/Vimium Lite.app", "id": "9BE7B04630DCD6B600C67E3C", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/Vimium Lite Extension.appex", "id": "9BE7B06130DCD6B800C67E3C", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Vimium Lite/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/Vimfari.app", "id": "9B2F5AA830DCE4A800CF5CFC", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Vimfari Extension.appex", "id": "9B2F5AC330DCE4A900CF5CFC", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Vimfari/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
       ],
     },
   ],
   "targets": [
     {
-      "name": "Vimium Lite",
-      "id": "9BE7B04530DCD6B600C67E3C",
-      "product": "Products/Vimium Lite.app",
+      "name": "Vimfari",
+      "id": "9B2F5AA730DCE4A800CF5CFC",
+      "product": "Products/Vimfari.app",
       "product-type": "application",
       "dependencies": [
-        "Vimium Lite Extension",
+        "Vimfari Extension",
       ],
       "build-phases": [
         "compile-sources",
@@ -109,8 +109,8 @@
         "ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "INFOPLIST_FILE": "Vimium Lite/Info.plist",
-        "INFOPLIST_KEY_CFBundleDisplayName": "Vimium Lite",
+        "INFOPLIST_FILE": "Vimfari/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Vimfari",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "",
         "INFOPLIST_KEY_NSMainStoryboardFile": "Main",
         "INFOPLIST_KEY_NSPrincipalClass": "NSApplication",
@@ -126,7 +126,7 @@
           "-framework",
           "WebKit",
         ],
-        "PRODUCT_BUNDLE_IDENTIFIER": "local.vimiumlite",
+        "PRODUCT_BUNDLE_IDENTIFIER": "local.vimfari",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
@@ -137,9 +137,9 @@
         "SWIFT_VERSION": "5.0",
       },
     }, {
-      "name": "Vimium Lite Extension",
-      "id": "9BE7B06030DCD6B800C67E3C",
-      "product": "Products/Vimium Lite Extension.appex",
+      "name": "Vimfari Extension",
+      "id": "9B2F5AC230DCE4A900CF5CFC",
+      "product": "Products/Vimfari Extension.appex",
       "product-type": "app-extension",
       "build-phases": [
         "compile-sources",
@@ -153,8 +153,8 @@
         "ENABLE_HARDENED_RUNTIME": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "INFOPLIST_FILE": "Vimium Lite Extension/Info.plist",
-        "INFOPLIST_KEY_CFBundleDisplayName": "Vimium Lite Extension",
+        "INFOPLIST_FILE": "Vimfari Extension/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Vimfari Extension",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",
@@ -167,7 +167,7 @@
           "-framework",
           "SafariServices",
         ],
-        "PRODUCT_BUNDLE_IDENTIFIER": "local.vimiumlite.Extension",
+        "PRODUCT_BUNDLE_IDENTIFIER": "local.vimfari.Extension",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SKIP_INSTALL": "YES",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
