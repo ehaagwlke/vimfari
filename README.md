@@ -1,3 +1,5 @@
+English | [简体中文](README.zh-CN.md)
+
 # Vimfari
 
 Minimal Vimium-style keyboard navigation for Safari on macOS.

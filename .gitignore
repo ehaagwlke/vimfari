@@ -2,3 +2,4 @@ xcode/build/
 **/xcuserdata/
 .DS_Store
 dist/
+.hallmark/
