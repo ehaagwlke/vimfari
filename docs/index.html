@@ -3,22 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vimfari — Vim keys for Safari</title>
-<meta name="description" content="Vimfari is a Vim-style keyboard navigation extension for Safari on macOS. Scroll, follow links, switch tabs and search without leaving the keyboard.">
+<title id="doc-title">Vimfari — Vim keys for Safari</title>
+<meta id="doc-desc" name="description" content="Vimfari is a Vim-style keyboard navigation extension for Safari on macOS. Scroll, follow links, switch tabs and search without leaving the keyboard.">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('vimfari-theme') || 'auto';
+    if (t !== 'light' && t !== 'dark') {
+      t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = t;
+  } catch (e) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+})();
+</script>
 <style>
   :root {
-    color-scheme: dark light;
-    --bg: #0e1116; --bg-soft: #161b22; --fg: #e6edf3; --fg-muted: #9aa7b4;
-    --rule: #26303b; --accent: #8fd18f; --accent-ink: #0b1f10;
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --measure: 860px;
   }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #fbfcfd; --bg-soft: #eef2f6; --fg: #12181e; --fg-muted: #55616d;
-      --rule: #d3dbe2; --accent: #1c6b32; --accent-ink: #f4fbf5;
-    }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0e1116; --bg-soft: #161b22; --fg: #e6edf3; --fg-muted: #9aa7b4;
+    --rule: #26303b; --accent: #8fd18f; --accent-ink: #0b1f10;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #fbfcfd; --bg-soft: #eef2f6; --fg: #12181e; --fg-muted: #55616d;
+    --rule: #d3dbe2; --accent: #1c6b32; --accent-ink: #f4fbf5;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -27,8 +41,18 @@
   a { color: var(--accent); }
   a:hover { text-decoration-thickness: 2px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
-  header.hero { padding: 88px 0 24px; }
-  h1 { font-family: var(--mono); font-size: clamp(2.4rem, 8vw, 3.6rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; font-weight: 700; }
+
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 20px 0 0; }
+  .wordmark { font-family: var(--mono); font-weight: 700; letter-spacing: -0.01em; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg-soft); }
+  .seg button { -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 6px 10px; border-radius: 6px; background: transparent; color: var(--fg-muted); font: inherit; font-size: 0.82rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+  .seg button:hover { color: var(--fg); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .seg button[aria-pressed="true"]:hover { color: var(--accent-ink); }
+
+  header.hero { padding: 0 0 24px; }
+  h1 { font-family: var(--mono); font-size: clamp(2.4rem, 8vw, 3.6rem); line-height: 1.1; letter-spacing: -0.02em; margin: 56px 0 16px; font-weight: 700; }
   h1::after { content: "_"; color: var(--accent); }
   .tagline { font-size: clamp(1.1rem, 3.4vw, 1.35rem); margin: 0 0 8px; }
   .sub { color: var(--fg-muted); margin: 0 0 32px; }
@@ -38,6 +62,12 @@
   .btn-primary:hover { filter: brightness(1.08); }
   .btn-ghost { color: var(--fg); background: var(--bg-soft); }
   .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  figure.demo { margin: 40px 0 0; max-width: 100%; }
+  figure.demo img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); }
+  figcaption { margin-top: 10px; color: var(--fg-muted); font-size: 0.93rem; }
+  figure[hidden] { display: none; }
+
   section { padding-top: 56px; }
   h2 { font-family: var(--mono); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: var(--fg-muted); margin: 0 0 24px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
   h3 { font-family: var(--mono); font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); margin: 32px 0 12px; }
@@ -50,16 +80,20 @@
   ol.steps { margin: 20px 0 0; padding-left: 1.4em; }
   ol.steps > li { margin-bottom: 20px; padding-left: 6px; }
   ol.steps > li::marker { color: var(--accent); font-family: var(--mono); }
-  ul.reqs { margin: 12px 0 0; padding-left: 1.2em; color: var(--fg-muted); }
   pre { margin: 12px 0 0; padding: 16px; background: var(--bg-soft); border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   pre code { font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; white-space: pre; }
   code.inline { font-family: var(--mono); font-size: 0.88em; background: var(--bg-soft); border: 1px solid var(--rule); border-radius: 5px; padding: 1px 5px; }
+  .dl-line { margin: 16px 0 0; color: var(--fg-muted); font-size: 0.95rem; }
+  .sha { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin: 14px 0 0; color: var(--fg-muted); font-size: 0.88rem; }
+  .sha .lbl { font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  code.hash { font-family: var(--mono); font-size: 0.82rem; color: var(--fg); word-break: break-all; }
   footer { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--fg-muted); font-size: 0.93rem; }
   footer p { margin: 0; }
   @media (max-width: 520px) {
     body { font-size: 16px; }
     .wrap { padding: 0 18px 56px; }
-    header.hero { padding-top: 56px; }
+    h1 { margin-top: 36px; }
+    .seg button { padding: 6px 9px; }
     dl.keys { grid-template-columns: 1fr; gap: 4px 0; }
     dl.keys dd { margin-bottom: 14px; }
   }
@@ -69,96 +103,124 @@
 <div class="wrap">
 
   <header class="hero">
+    <div class="topbar">
+      <span class="wordmark">Vimfari</span>
+      <div class="toggles">
+        <div class="seg" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="auto" aria-pressed="true" data-i18n="theme.auto">Auto</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false" data-i18n="theme.light">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="theme.dark">Dark</button>
+        </div>
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" data-lang-choice="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang-choice="zh" aria-pressed="false">中文</button>
+        </div>
+      </div>
+    </div>
     <h1>Vimfari</h1>
-    <p class="tagline">Vim-style keyboard navigation for Safari on macOS.</p>
-    <p class="sub">Scroll, follow links, switch tabs and search without leaving the keyboard.</p>
+    <p class="tagline" data-i18n="hero.tagline">Vim-style keyboard navigation for Safari on macOS.</p>
+    <p class="sub" data-i18n="hero.sub">Scroll, follow links, switch tabs and search without leaving the keyboard.</p>
     <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari">View on GitHub</a>
-      <a class="btn btn-ghost" href="#install">Install from source</a>
+      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari" data-i18n="hero.github">View on GitHub</a>
+      <a class="btn btn-ghost" href="#download" data-i18n="hero.download">Download for macOS</a>
     </div>
   </header>
 
   <main>
+    <figure class="demo">
+      <img src="demo.png" alt="Vimfari link hints shown on a Safari page" loading="lazy" onerror="this.closest('figure').hidden=true">
+      <figcaption data-i18n="demo.caption">Press f to label every link, then type the letters to follow one.</figcaption>
+    </figure>
+
     <section id="keys" aria-labelledby="keys-heading">
-      <h2 id="keys-heading">Keys</h2>
+      <h2 id="keys-heading" data-i18n="keys.heading">Keys</h2>
 
-      <h3>Scroll</h3>
+      <h3 data-i18n="keys.scroll.title">Scroll</h3>
       <dl class="keys">
-        <dt><kbd>j</kbd><span class="sep">/</span><kbd>k</kbd></dt><dd>scroll down / up</dd>
-        <dt><kbd>d</kbd><span class="sep">/</span><kbd>u</kbd></dt><dd>half page down / up</dd>
-        <dt><kbd>g</kbd><kbd>g</kbd></dt><dd>top of page</dd>
-        <dt><kbd>G</kbd></dt><dd>bottom of page</dd>
+        <dt><kbd>j</kbd><span class="sep">/</span><kbd>k</kbd></dt><dd data-i18n="keys.scroll.jk">scroll down / up</dd>
+        <dt><kbd>d</kbd><span class="sep">/</span><kbd>u</kbd></dt><dd data-i18n="keys.scroll.du">half page down / up</dd>
+        <dt><kbd>g</kbd><kbd>g</kbd></dt><dd data-i18n="keys.scroll.gg">top of page</dd>
+        <dt><kbd>G</kbd></dt><dd data-i18n="keys.scroll.gee">bottom of page</dd>
       </dl>
 
-      <h3>History</h3>
+      <h3 data-i18n="keys.history.title">History</h3>
       <dl class="keys">
-        <dt><kbd>H</kbd></dt><dd>back</dd>
-        <dt><kbd>L</kbd></dt><dd>forward</dd>
+        <dt><kbd>H</kbd></dt><dd data-i18n="keys.history.back">back</dd>
+        <dt><kbd>L</kbd></dt><dd data-i18n="keys.history.forward">forward</dd>
       </dl>
 
-      <h3>Tabs</h3>
+      <h3 data-i18n="keys.tabs.title">Tabs</h3>
       <dl class="keys">
-        <dt><kbd>J</kbd></dt><dd>previous tab</dd>
-        <dt><kbd>K</kbd></dt><dd>next tab</dd>
-        <dt><kbd>x</kbd></dt><dd>close tab</dd>
+        <dt><kbd>J</kbd></dt><dd data-i18n="keys.tabs.prev">previous tab</dd>
+        <dt><kbd>K</kbd></dt><dd data-i18n="keys.tabs.next">next tab</dd>
+        <dt><kbd>x</kbd></dt><dd data-i18n="keys.tabs.close">close tab</dd>
       </dl>
 
-      <h3>Links</h3>
+      <h3 data-i18n="keys.links.title">Links</h3>
       <dl class="keys">
-        <dt><kbd>f</kbd></dt><dd>show link hints, open in current tab</dd>
-        <dt><kbd>F</kbd></dt><dd>show link hints, open in new background tab</dd>
+        <dt><kbd>f</kbd></dt><dd data-i18n="keys.links.f">show link hints, open in current tab</dd>
+        <dt><kbd>F</kbd></dt><dd data-i18n="keys.links.shiftf">show link hints, open in new background tab</dd>
       </dl>
-      <p class="note">Then type the letters shown on a hint; <kbd>Backspace</kbd> edits, <kbd>Esc</kbd> cancels.</p>
+      <p class="note" data-i18n-html="keys.links.note">Then type the letters shown on a hint; <kbd>Backspace</kbd> edits, <kbd>Esc</kbd> cancels.</p>
 
-      <h3>Find</h3>
+      <h3 data-i18n="keys.find.title">Find</h3>
       <dl class="keys">
-        <dt><kbd>/</kbd></dt><dd>find in page (<kbd>Enter</kbd> to search)</dd>
-        <dt><kbd>n</kbd><span class="sep">/</span><kbd>N</kbd></dt><dd>next / previous match</dd>
-      </dl>
-
-      <h3>Other</h3>
-      <dl class="keys">
-        <dt><kbd>y</kbd><kbd>y</kbd></dt><dd>copy page URL</dd>
-        <dt><kbd>Esc</kbd></dt><dd>cancel / leave a field</dd>
+        <dt><kbd>/</kbd></dt><dd data-i18n-html="keys.find.slash">find in page (<kbd>Enter</kbd> to search)</dd>
+        <dt><kbd>n</kbd><span class="sep">/</span><kbd>N</kbd></dt><dd data-i18n="keys.find.matches">next / previous match</dd>
       </dl>
 
-      <p class="note">Keys are ignored while you type in text fields.</p>
+      <h3 data-i18n="keys.other.title">Other</h3>
+      <dl class="keys">
+        <dt><kbd>y</kbd><kbd>y</kbd></dt><dd data-i18n="keys.other.yy">copy page URL</dd>
+        <dt><kbd>Esc</kbd></dt><dd data-i18n="keys.other.esc">cancel / leave a field</dd>
+      </dl>
+
+      <p class="note" data-i18n="keys.note">Keys are ignored while you type in text fields.</p>
+    </section>
+
+    <section id="download" aria-labelledby="download-heading">
+      <h2 id="download-heading" data-i18n="dl.heading">Download</h2>
+      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari/releases/latest/download/Vimfari-1.0-macos.zip" data-i18n="dl.button">Download Vimfari 1.0 for macOS</a>
+      <p class="dl-line" data-i18n="dl.meta">macOS 12 or later · Apple Silicon and Intel · 197 KB</p>
+      <p class="sha"><span class="lbl" data-i18n="dl.sha">SHA-256</span> <code class="hash">4fba771a8e7095f2e7c85a0c51aed60a87f34c465692a3c60b3b1e888cfe99e7</code></p>
     </section>
 
     <section id="install" aria-labelledby="install-heading">
-      <h2 id="install-heading">Install</h2>
-      <p>Vimfari is not on the App Store. You build it yourself with Xcode; a free Apple ID is enough.</p>
-      <ul class="reqs">
-        <li>macOS with Safari</li>
-        <li>Xcode</li>
-      </ul>
+      <h2 id="install-heading" data-i18n="install.heading">Install guide</h2>
+      <p class="note" data-i18n="install.note">Vimfari is not notarized by Apple (it is built without a paid developer account), so macOS and Safari need a few extra steps.</p>
+      <ol class="steps">
+        <li data-i18n="install.step1">Download and unzip, then move Vimfari.app to Applications.</li>
+        <li>
+          <span data-i18n="install.step2">Open Terminal and remove the quarantine flag:</span>
+          <pre><code>xattr -dr com.apple.quarantine /Applications/Vimfari.app</code></pre>
+        </li>
+        <li data-i18n="install.step3">Open Vimfari.app once. If macOS still blocks it, right-click the app and choose Open.</li>
+        <li data-i18n="install.step4">In Safari open Settings → Advanced and tick “Show features for web developers”, then choose Develop → Allow Unsigned Extensions. Safari resets this each time it quits, so repeat it after restarting Safari.</li>
+        <li data-i18n="install.step5">Open Safari Settings → Extensions, tick Vimfari, then choose “Always Allow on Every Website”.</li>
+        <li data-i18n-html="install.step6">Open any page and press <kbd>j</kbd> / <kbd>k</kbd> to test.</li>
+      </ol>
+
+      <h3 data-i18n="src.title">Build from source instead</h3>
       <ol class="steps">
         <li>
-          Clone the repository.
+          <span data-i18n="src.step1">Clone the repository.</span>
           <pre><code>git clone https://github.com/ehaagwlke/vimfari.git</code></pre>
         </li>
         <li>
-          Build it, replacing <code class="inline">&lt;your team id&gt;</code> with your own Apple developer team identifier.
+          <span data-i18n-html="src.step2">Build it, replacing <code class="inline">&lt;your team id&gt;</code> with your own Apple developer team identifier.</span>
           <pre><code>xcodebuild -project "xcode/Vimfari/Vimfari.xcodeproj" -scheme Vimfari -configuration Debug -derivedDataPath xcode/build -allowProvisioningUpdates DEVELOPMENT_TEAM=&lt;your team id&gt; build</code></pre>
         </li>
-        <li>
-          Copy the built <code class="inline">Vimfari.app</code> from <code class="inline">xcode/build/Build/Products/Debug</code> to <code class="inline">~/Applications</code> and open it once.
-        </li>
-        <li>
-          In Safari open Settings → Extensions, tick Vimfari, choose “Always Allow on Every Website”.
-        </li>
-        <li>
-          If it is not listed, enable Develop → Allow Unsigned Extensions (Safari resets this when it quits).
-        </li>
+        <li data-i18n-html="src.step3">Copy the built <code class="inline">Vimfari.app</code> from <code class="inline">xcode/build/Build/Products/Debug</code> to <code class="inline">~/Applications</code> and open it once.</li>
       </ol>
-      <p class="note">After rebuilding, delete the copy in the build folder so Safari does not list a duplicate.</p>
+      <p class="note" data-i18n="src.note">After rebuilding, delete the copy in the build folder so Safari does not list a duplicate.</p>
     </section>
   </main>
 
   <footer>
-    <p>Vimfari is a small open-source project. <a href="https://github.com/ehaagwlke/vimfari">Source on GitHub</a>.</p>
+    <p data-i18n-html="footer.note">Vimfari is a small open-source project. <a href="https://github.com/ehaagwlke/vimfari">Source on GitHub</a>.</p>
   </footer>
 
 </div>
+<script src="app.js" defer></script>
 </body>
 </html>
