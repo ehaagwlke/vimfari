@@ -167,7 +167,26 @@
 
   function exitHints() {
     if (!hintMode) return;
+    window.removeEventListener('scroll', onHintViewChange, true);
+    window.removeEventListener('resize', onHintViewChange, true);
     hintMode.overlay.remove(); hintMode = null;
+  }
+
+  /** Labels are position:fixed, so re-anchor them to their elements after the page scrolls or resizes. */
+  function placeHints() {
+    if (!hintMode) return;
+    hintMode.frame = 0;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    for (const h of hintMode.hints) {
+      const r = h.el.getBoundingClientRect();
+      const inView = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;
+      h.label.style.visibility = inView ? 'visible' : 'hidden';
+      if (inView) { h.label.style.left = Math.max(0, r.left) + 'px'; h.label.style.top = Math.max(0, r.top) + 'px'; }
+    }
+  }
+
+  function onHintViewChange() {
+    if (hintMode && !hintMode.frame) hintMode.frame = window.requestAnimationFrame(placeHints);
   }
 
   /** Hide labels whose code no longer starts with the typed prefix. */
@@ -211,7 +230,9 @@
     });
 
     document.documentElement.appendChild(overlay);
-    hintMode = { newTab: !!newTab, overlay, hints, typed: '' };
+    hintMode = { newTab: !!newTab, overlay, hints, typed: '', frame: 0 };
+    window.addEventListener('scroll', onHintViewChange, true);  // capture: also inner scrollers
+    window.addEventListener('resize', onHintViewChange, true);
     refreshHints();
   }
 
