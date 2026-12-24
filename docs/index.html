@@ -21,8 +21,8 @@
   }
 })();
 </script>
-<link rel="stylesheet" href="tokens.css?v=9">
-<link rel="stylesheet" href="site.css?v=9">
+<link rel="stylesheet" href="tokens.css?v=10">
+<link rel="stylesheet" href="site.css?v=10">
 </head>
 <body>
 
@@ -133,7 +133,7 @@
       </div>
       <div class="kb-row">
         <button type="button" class="key" data-key="Z" data-seq="">Z</button>
-        <button type="button" class="key" data-key="X" data-seq="">X</button>
+        <button type="button" class="key" data-key="X" data-seq="" data-act="restoreTab" data-group="tabs" data-bound>X</button>
         <button type="button" class="key" data-key="C" data-seq="">C</button>
         <button type="button" class="key" data-key="V" data-seq="">V</button>
         <button type="button" class="key" data-key="B" data-seq="">B</button>
@@ -169,6 +169,7 @@
         <dt><kbd>J</kbd></dt><dd data-i18n="keys.tabs.prev">previous tab</dd>
         <dt><kbd>K</kbd></dt><dd data-i18n="keys.tabs.next">next tab</dd>
         <dt><kbd>x</kbd></dt><dd data-i18n="keys.tabs.close">close tab</dd>
+        <dt><kbd>X</kbd></dt><dd data-i18n="keys.tabs.restore">restore closed tab</dd>
       </dl>
 
       <h3 data-i18n="keys.links.title">Links</h3>
@@ -202,16 +203,16 @@
   <section id="download" class="download" aria-labelledby="dl-title">
     <h2 id="dl-title" data-i18n="dl.heading">Download</h2>
     <div class="dl-main">
-      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari/releases/latest/download/Vimfari-1.0.7-macos.zip" data-i18n="dl.button">Download Vimfari 1.0.7 for macOS</a>
+      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari/releases/latest/download/Vimfari-1.0.8-macos.zip" data-i18n="dl.button">Download Vimfari 1.0.8 for macOS</a>
       <p class="dl-note" data-i18n="dl.note">Not notarized by Apple, so macOS and Safari need a few extra steps — see the install guide.</p>
     </div>
     <dl class="spec">
-      <dt data-i18n="spec.version">Version</dt><dd>1.0.7</dd>
+      <dt data-i18n="spec.version">Version</dt><dd>1.0.8</dd>
       <dt data-i18n="spec.requires">Requires</dt><dd data-i18n="spec.requires.v">macOS 12 or later</dd>
       <dt data-i18n="spec.runs">Runs on</dt><dd data-i18n="spec.runs.v">Apple Silicon and Intel</dd>
       <dt data-i18n="spec.size">Size</dt><dd>549 KB</dd>
       <dt data-i18n="spec.signature">Signature</dt><dd data-i18n="spec.signature.v">Ad-hoc, not notarized</dd>
-      <dt data-i18n="spec.sha">SHA-256</dt><dd><code class="hash">dbf9df1ab3845c5e39dde3a4357820f961dfb9dd7bc60803c4bef22b74c7981e</code></dd>
+      <dt data-i18n="spec.sha">SHA-256</dt><dd><code class="hash">037093737ab1cd25f8cebcfede30f8cd816e0fe16d8623372016bbb2dc7914db</code></dd>
     </dl>
   </section>
 
@@ -279,6 +280,6 @@
   <p data-i18n-html="footer.note">Vimfari is a small open-source project. <a href="https://github.com/ehaagwlke/vimfari">Source on GitHub</a>.</p>
 </footer>
 
-<script src="app.js?v=9" defer></script>
+<script src="app.js?v=10" defer></script>
 </body>
 </html>
