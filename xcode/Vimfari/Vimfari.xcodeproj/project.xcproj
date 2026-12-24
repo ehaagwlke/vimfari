@@ -66,6 +66,7 @@
             { "path": "Resources/manifest.json", "target-membership": [ "Vimfari Extension/resources" ] },
             { "path": "Resources/content.js", "target-membership": [ "Vimfari Extension/resources" ] },
             { "path": "Resources/options.js", "target-membership": [ "Vimfari Extension/resources" ] },
+            { "path": "Resources/i18n.js", "target-membership": [ "Vimfari Extension/resources" ] },
             { "path": "Resources/options.html", "target-membership": [ "Vimfari Extension/resources" ] },
             { "path": "Resources/shared.js", "target-membership": [ "Vimfari Extension/resources" ] },
             { "path": "Resources/icon-16.png", "target-membership": [ "Vimfari Extension/resources" ] },

@@ -7,6 +7,8 @@
   'use strict';
   const V = globalThis.Vimfari;
   const ACTIONS = V.ACTIONS;
+  const T = (key, vars) => V.i18n.t(key, vars);
+  const actionLabel = (a) => T('action.' + a.id);
   const groupsEl = document.getElementById('groups');
   const problemsEl = document.getElementById('problems');
   const statusEl = document.getElementById('status');
@@ -34,7 +36,7 @@
     return b;
   }
   // Label for an action id ('???' when unknown).
-  const labelOf = (id) => { const a = ACTIONS.find((x) => x.id === id); return a ? a.label : '???'; };
+  const labelOf = (id) => { const a = ACTIONS.find((x) => x.id === id); return a ? actionLabel(a) : '???'; };
   // Fresh deep copy of a bindings map.
   const clone = (map) => { const out = {}; for (const a of ACTIONS) out[a.id] = (map[a.id] || []).slice(); return out; };
   // Order-sensitive equality of two sequence lists.
@@ -55,8 +57,13 @@
   }
   // One-line description of a conflict (#problems lines, reset failures).
   function problemLine(p) {
-    if (p.type === 'duplicate') return '“' + p.seq + '” is bound to several actions: ' + p.actions.map(labelOf).join(', ');
-    return '“' + p.seq + '” blocks “' + p.other + '”';
+    if (p.type === 'duplicate') {
+      return T('problem.dup', {
+        seq: p.seq,
+        labels: p.actions.map(labelOf).join(V.i18n.getLang() === 'zh' ? '、' : ', ')
+      });
+    }
+    return T('problem.prefix', { seq: p.seq, other: p.other });
   }
   // Show status text, optionally clearing it again after `ms` milliseconds.
   function setStatus(text, ms) {
@@ -66,7 +73,7 @@
   }
   // Persist the current keymap; report the outcome in #status.
   function persist() {
-    V.save(clone(bindings)).then(() => setStatus('Saved', 1500), () => setStatus('Could not save'));
+    V.save(clone(bindings)).then(() => setStatus(T('status.saved'), 1500), () => setStatus(T('status.cannotSave')));
   }
 
   // --- rendering -------------------------------------------------------------
@@ -88,7 +95,7 @@
     groupsEl.textContent = '';
     for (const group of order) {
       const section = make('section', 'group');
-      section.appendChild(make('h2', 'group-title', group));
+      section.appendChild(make('h2', 'group-title', T('group.' + group)));
       const rows = make('div', 'rows');
       for (const action of ACTIONS) {
         if (action.group === group) rows.appendChild(renderRow(action, bad));
@@ -102,21 +109,21 @@
   function renderRow(action, bad) {
     const list = bindings[action.id] || [];
     const row = make('div', 'row');
-    row.appendChild(make('span', 'row-label', action.label));
+    row.appendChild(make('span', 'row-label', actionLabel(action)));
     const body = make('div', 'row-body');
     const chips = make('ul', 'chips');
     for (const seq of list) chips.appendChild(chipEl(action, seq, bad.has(seq)));
     body.appendChild(chips);
-    const empty = list.length ? null : make('span', 'row-empty', 'unbound');
+    const empty = list.length ? null : make('span', 'row-empty', T('ui.unbound'));
     if (empty) body.appendChild(empty);
-    const add = btn('add-btn', '+ Add', 'Add shortcut for ' + action.label);
+    const add = btn('add-btn', T('ui.add'), T('ui.add.aria', { label: actionLabel(action) }));
     add.addEventListener('click', () => {
       const li = make('li', 'chip');
       chips.appendChild(li);
       if (empty) empty.hidden = true; // hide 'unbound' while the editor is open
       openEditor(action, null, li);
     });
-    const resetBtn = btn('row-reset', 'Reset', 'Reset shortcuts for ' + action.label);
+    const resetBtn = btn('row-reset', T('ui.reset'), T('ui.reset.aria', { label: actionLabel(action) }));
     resetBtn.hidden = sameList(list, action.defaults);
     resetBtn.addEventListener('click', () => resetRow(action));
     body.appendChild(add);
@@ -129,9 +136,9 @@
   function chipEl(action, seq, hasProblem) {
     const li = make('li', hasProblem ? 'chip has-problem' : 'chip');
     li.appendChild(make('kbd', 'seq', seq));
-    const edit = btn('chip-edit', '✎', 'Edit ' + seq);
+    const edit = btn('chip-edit', '✎', T('ui.edit.aria', { seq: seq }));
     edit.addEventListener('click', () => openEditor(action, seq, li));
-    const remove = btn('chip-remove', '×', 'Remove ' + seq);
+    const remove = btn('chip-remove', '×', T('ui.remove.aria', { seq: seq }));
     remove.addEventListener('click', () => removeSeq(action, seq));
     li.appendChild(edit);
     li.appendChild(remove);
@@ -148,9 +155,9 @@
     input.className = 'seq-input';
     input.type = 'text'; input.value = oldSeq || '';
     input.maxLength = 3; input.spellcheck = false; input.autocomplete = 'off';
-    input.setAttribute('aria-label', 'Shortcut for ' + action.label);
-    const ok = btn('editor-ok', '✓', 'Save shortcut', 'submit');
-    const cancel = btn('editor-cancel', '✕', 'Cancel');
+    input.setAttribute('aria-label', T('ui.editor.aria', { label: actionLabel(action) }));
+    const ok = btn('editor-ok', '✓', T('ui.save.aria'), 'submit');
+    const cancel = btn('editor-cancel', '✕', T('ui.cancel.aria'));
     form.appendChild(input);
     form.appendChild(ok);
     form.appendChild(cancel);
@@ -181,7 +188,7 @@
       input.select();
     }
     const next = input.value;
-    if (!V.isValidSequence(next)) { fail('Use 1–3 printable characters, no spaces.'); return; }
+    if (!V.isValidSequence(next)) { fail(T('err.invalid')); return; }
     if (next === oldSeq) { render(); return; }
     // Candidate keymap with the change applied.
     const candidate = clone(bindings);
@@ -201,15 +208,15 @@
     // Already bound somewhere: to another action, or twice to this one.
     if (problems.some((p) => p.type === 'duplicate' && p.seq === next)) {
       const others = idsBoundTo(candidate, next).filter((id) => id !== actionId);
-      if (others.length) return '“' + next + '” is already used by ' + labelOf(others[0]) + '.';
-      return '“' + next + '” is already added here.';
+      if (others.length) return T('err.dupOther', { seq: next, label: labelOf(others[0]) });
+      return T('err.dupSame', { seq: next });
     }
     // next would shadow a longer sequence that starts with it.
     const blocks = problems.find((p) => p.type === 'prefix' && p.seq === next);
-    if (blocks) return '“' + next + '” would block “' + blocks.other + '” (' + ownerOf(candidate, blocks.other) + ').';
+    if (blocks) return T('err.blocks', { seq: next, other: blocks.other, label: ownerOf(candidate, blocks.other) });
     // A shorter existing sequence would always fire before next.
     const blocked = problems.find((p) => p.type === 'prefix' && p.other === next);
-    if (blocked) return '“' + next + '” is blocked by the shorter shortcut “' + blocked.seq + '” (' + ownerOf(candidate, blocked.seq) + ').';
+    if (blocked) return T('err.blocked', { seq: next, short: blocked.seq, label: ownerOf(candidate, blocked.seq) });
     return null;
   }
 
@@ -230,7 +237,10 @@
     const candidate = clone(bindings);
     candidate[action.id] = wanted;
     const clash = V.findProblems(candidate).find((p) => wanted.includes(p.seq) || wanted.includes(p.other));
-    if (clash) { setStatus('Cannot reset ' + action.label + ': ' + problemLine(clash), 4000); return; }
+    if (clash) {
+      setStatus(T('status.cannotReset', { label: actionLabel(action), reason: problemLine(clash) }), 4000);
+      return;
+    }
     bindings = candidate;
     render();
     persist();
@@ -239,10 +249,10 @@
   // --- wiring ----------------------------------------------------------------
 
   resetAllBtn.addEventListener('click', () => {
-    if (!window.confirm('Reset all shortcuts to their defaults?')) return;
+    if (!window.confirm(T('confirm.resetAll'))) return;
     bindings = clone(defaults);
     render();
-    V.reset().then(() => setStatus('Reset'), () => setStatus('Could not save'));
+    V.reset().then(() => setStatus(T('status.reset')), () => setStatus(T('status.cannotSave')));
   });
 
   // Keymap changed in storage (this page or another tab): follow it, but never
@@ -252,6 +262,9 @@
     const active = document.activeElement;
     if (!active || !active.classList.contains('seq-input')) render();
   });
+
+  // Language changed in another part of the page (or another tab): repaint.
+  V.i18n.onLang(() => { setStatus(''); render(); });
 
   // Startup: load the stored keymap, then paint the page.
   V.load().then((b) => { bindings = b; render(); });

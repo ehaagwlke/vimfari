@@ -15,13 +15,27 @@
     --danger: #ff7b72; --danger-bg: rgba(255, 123, 114, 0.12);
   }
   @media (prefers-color-scheme: light) {
-    :root {
+    :root:not([data-theme]) {
       color-scheme: light;
       --bg: #fbfcfd; --bg-soft: #eef2f6; --fg: #12181e; --fg-muted: #55616d;
       --rule: #d3dbe2; --accent: #1c6b32; --accent-ink: #f4fbf5;
       --warn: #8a5a00; --warn-line: #d8b26a; --warn-bg: rgba(180, 130, 0, 0.1);
       --danger: #b3261e; --danger-bg: rgba(179, 38, 30, 0.08);
     }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #fbfcfd; --bg-soft: #eef2f6; --fg: #12181e; --fg-muted: #55616d;
+    --rule: #d3dbe2; --accent: #1c6b32; --accent-ink: #f4fbf5;
+    --warn: #8a5a00; --warn-line: #d8b26a; --warn-bg: rgba(180, 130, 0, 0.1);
+    --danger: #b3261e; --danger-bg: rgba(179, 38, 30, 0.08);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0e1116; --bg-soft: #161b22; --fg: #e6edf3; --fg-muted: #9aa7b4;
+    --rule: #26303b; --accent: #8fd18f; --accent-ink: #0b1f10;
+    --warn: #e0b45c; --warn-line: rgba(224, 180, 92, 0.55); --warn-bg: rgba(224, 180, 92, 0.11);
+    --danger: #ff7b72; --danger-bg: rgba(255, 123, 114, 0.12);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -30,10 +44,18 @@
   .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 64px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
-  header { padding: 44px 0 0; }
+  header { position: relative; padding: 56px 0 0; }
   h1 { font-family: var(--mono); font-weight: 700; font-size: clamp(1.8rem, 5.5vw, 2.4rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
   h1 span { color: var(--accent); font-weight: 400; }
   .lead { margin: 0 0 28px; color: var(--fg-muted); font-size: 1rem; }
+
+  .controls { position: absolute; top: 14px; right: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .seg button { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--fg-muted); font-family: var(--mono); font-size: 0.8rem; font-weight: 600; padding: 6px 12px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  .seg button:hover { color: var(--fg); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
   #problems { margin: 0 0 28px; padding: 12px 16px; border: 1px solid var(--warn-line); border-left-width: 3px; border-radius: 6px; background: var(--warn-bg); color: var(--fg); font-size: 0.92rem; }
   #problems::before { content: "! "; font-family: var(--mono); color: var(--warn); font-weight: 700; }
@@ -91,19 +113,25 @@
   @media (max-width: 460px) {
     body { font-size: 15px; }
     .wrap { padding: 0 16px 48px; }
-    header { padding-top: 32px; }
+    header { padding-top: 96px; }
+    .controls { top: 8px; left: 0; justify-content: flex-start; }
     .row { grid-template-columns: 1fr; gap: 6px; padding: 12px 0; }
     .row-body { gap: 6px; }
     .group-title, section.notes h2 { letter-spacing: 0.12em; }
   }
 </style>
+<script src="shared.js"></script><script src="i18n.js"></script>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <h1>Vimfari <span>settings</span></h1>
-    <p class="lead">Add, change or remove keyboard shortcuts. Changes save automatically and apply to open tabs.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Theme / 主题"><button type="button" data-theme-choice="auto" aria-pressed="false" data-i18n="theme.auto">Auto</button><button type="button" data-theme-choice="light" aria-pressed="false" data-i18n="theme.light">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="theme.dark">Dark</button></div>
+      <div class="seg" role="group" aria-label="Language / 语言"><button type="button" data-lang-choice="en" aria-pressed="false">EN</button><button type="button" data-lang-choice="zh" aria-pressed="false">中文</button></div>
+    </div>
+    <h1>Vimfari <span data-i18n="head.suffix">settings</span></h1>
+    <p class="lead" data-i18n="head.lead">Add, change or remove keyboard shortcuts. Changes save automatically and apply to open tabs.</p>
   </header>
 
   <div id="problems" role="alert" hidden></div>
@@ -111,21 +139,21 @@
   <main id="groups"></main>
 
   <div class="toolbar">
-    <button id="reset-all" type="button" class="btn-danger">Reset all to defaults</button>
+    <button id="reset-all" type="button" class="btn-danger" data-i18n="reset.all">Reset all to defaults</button>
     <span id="status" role="status" aria-live="polite"></span>
   </div>
 
   <section class="notes">
-    <h2>Fixed keys</h2>
+    <h2 data-i18n="notes.heading">Fixed keys</h2>
     <ul>
-      <li><kbd>Esc</kbd> cancels link hints, find and pending sequences.</li>
-      <li>While link hints are showing, letters pick a hint and cannot be rebound.</li>
-      <li>Shortcuts are ignored while you type in text fields.</li>
-      <li>A shortcut is 1–3 printable characters, for example <kbd>j</kbd>, <kbd>G</kbd> or <kbd>gg</kbd>. Letters are case-sensitive.</li>
+      <li data-i18n-html="notes.esc"><kbd>Esc</kbd> cancels link hints, find and pending sequences.</li>
+      <li data-i18n="notes.hints">While link hints are showing, letters pick a hint and cannot be rebound.</li>
+      <li data-i18n="notes.fields">Shortcuts are ignored while you type in text fields.</li>
+      <li data-i18n-html="notes.format">A shortcut is 1–3 printable characters, for example <kbd>j</kbd>, <kbd>G</kbd> or <kbd>gg</kbd>. Letters are case-sensitive.</li>
     </ul>
   </section>
 
 </div>
-<script src="shared.js"></script><script src="options.js"></script>
+<script src="options.js"></script>
 </body>
 </html>
