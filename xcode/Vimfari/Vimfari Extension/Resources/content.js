@@ -165,6 +165,29 @@
     return codes;
   }
 
+  /** Starting hints must not move the page: undo any jump that no user input caused. */
+  let scrollGuard = null;
+  const GUARD_MS = 800;
+  function stopScrollGuard() {
+    if (!scrollGuard) return;
+    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach((t) => window.removeEventListener(t, stopScrollGuard, true));
+    window.removeEventListener('scroll', onGuardScroll, true);
+    clearTimeout(scrollGuard.timer); scrollGuard = null;
+  }
+  function onGuardScroll() {
+    if (scrollGuard && (window.scrollX !== scrollGuard.x || window.scrollY !== scrollGuard.y)) {
+      try { window.scrollTo({ left: scrollGuard.x, top: scrollGuard.y, behavior: 'instant' }); }
+      catch (err) { window.scrollTo(scrollGuard.x, scrollGuard.y); }
+    }
+  }
+  function startScrollGuard() {
+    stopScrollGuard();
+    scrollGuard = { x: window.scrollX, y: window.scrollY, timer: setTimeout(stopScrollGuard, GUARD_MS) };
+    window.addEventListener('scroll', onGuardScroll, true);
+    // Any real input from the user ends the guard, so deliberate scrolling is never undone.
+    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach((t) => window.addEventListener(t, stopScrollGuard, true));
+  }
+
   function exitHints() {
     if (!hintMode) return;
     window.removeEventListener('scroll', onHintViewChange, true);
@@ -211,8 +234,9 @@
 
   function startHints(newTab) {
     exitHints();
+    startScrollGuard();
     const targets = collectTargets();
-    if (!targets.length) { showToast('No links'); return; }
+    if (!targets.length) { stopScrollGuard(); showToast('No links'); return; }
 
     const codes = hintCodes(targets.length);
     const overlay = document.createElement('div');
@@ -244,9 +268,9 @@
       if (hintMode.typed) { hintMode.typed = hintMode.typed.slice(0, -1); refreshHints(); }
       return true;
     }
-    // Any single lowercase letter extends the prefix.
-    if (key.length === 1 && key >= 'a' && key <= 'z') {
-      hintMode.typed += key;
+    // Any single letter extends the prefix (case-insensitive: Shift may still be held after F).
+    if (key.length === 1 && /[a-z]/i.test(key)) {
+      hintMode.typed += key.toLowerCase();
       const matches = hintMode.hints.filter((h) => h.code.indexOf(hintMode.typed) === 0);
       if (!matches.length) { hintMode.typed = hintMode.typed.slice(0, -1); return true; } // dead end
       refreshHints();
