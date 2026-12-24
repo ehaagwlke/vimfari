@@ -21,122 +21,134 @@
   }
 })();
 </script>
-<style>
-  :root {
-    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --measure: 860px;
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #0e1116; --bg-soft: #161b22; --fg: #e6edf3; --fg-muted: #9aa7b4;
-    --rule: #26303b; --accent: #8fd18f; --accent-ink: #0b1f10;
-  }
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --bg: #fbfcfd; --bg-soft: #eef2f6; --fg: #12181e; --fg-muted: #55616d;
-    --rule: #d3dbe2; --accent: #1c6b32; --accent-ink: #f4fbf5;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 17px; line-height: 1.65; }
-  .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 24px 72px; }
-  a { color: var(--accent); }
-  a:hover { text-decoration-thickness: 2px; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
-
-  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 20px 0 0; }
-  .wordmark { font-family: var(--mono); font-weight: 700; letter-spacing: -0.01em; }
-  .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
-  .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg-soft); }
-  .seg button { -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 6px 10px; border-radius: 6px; background: transparent; color: var(--fg-muted); font: inherit; font-size: 0.82rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
-  .seg button:hover { color: var(--fg); }
-  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-  .seg button[aria-pressed="true"]:hover { color: var(--accent-ink); }
-
-  header.hero { padding: 0 0 24px; }
-  h1 { font-family: var(--mono); font-size: clamp(2.4rem, 8vw, 3.6rem); line-height: 1.1; letter-spacing: -0.02em; margin: 56px 0 16px; font-weight: 700; }
-  h1::after { content: "_"; color: var(--accent); }
-  .tagline { font-size: clamp(1.1rem, 3.4vw, 1.35rem); margin: 0 0 8px; }
-  .sub { color: var(--fg-muted); margin: 0 0 32px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn { display: inline-block; padding: 11px 20px; border-radius: 8px; border: 1px solid var(--rule); font-weight: 600; text-decoration: none; font-size: 0.97rem; }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .btn-primary:hover { filter: brightness(1.08); }
-  .btn-ghost { color: var(--fg); background: var(--bg-soft); }
-  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-
-  figure.demo { margin: 40px 0 0; max-width: 100%; }
-  figure.demo img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); }
-  figcaption { margin-top: 10px; color: var(--fg-muted); font-size: 0.93rem; }
-  figure[hidden] { display: none; }
-
-  section { padding-top: 56px; }
-  h2 { font-family: var(--mono); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: var(--fg-muted); margin: 0 0 24px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
-  h3 { font-family: var(--mono); font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); margin: 32px 0 12px; }
-  dl.keys { display: grid; grid-template-columns: minmax(6.5rem, max-content) 1fr; gap: 10px 20px; margin: 0; }
-  dl.keys dt { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  dl.keys dd { margin: 0; }
-  .sep { color: var(--fg-muted); font-family: var(--mono); }
-  kbd { font-family: var(--mono); font-size: 0.85rem; line-height: 1.4; display: inline-block; min-width: 1.9em; text-align: center; padding: 3px 7px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 6px; background: var(--bg-soft); color: var(--fg); white-space: nowrap; }
-  p.note { margin: 28px 0 0; padding: 12px 16px; border-left: 2px solid var(--accent); border-radius: 0 6px 6px 0; background: var(--bg-soft); color: var(--fg-muted); font-size: 0.95rem; }
-  ol.steps { margin: 20px 0 0; padding-left: 1.4em; }
-  ol.steps > li { margin-bottom: 20px; padding-left: 6px; }
-  ol.steps > li::marker { color: var(--accent); font-family: var(--mono); }
-  pre { margin: 12px 0 0; padding: 16px; background: var(--bg-soft); border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  pre code { font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; white-space: pre; }
-  code.inline { font-family: var(--mono); font-size: 0.88em; background: var(--bg-soft); border: 1px solid var(--rule); border-radius: 5px; padding: 1px 5px; }
-  .dl-line { margin: 16px 0 0; color: var(--fg-muted); font-size: 0.95rem; }
-  .sha { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin: 14px 0 0; color: var(--fg-muted); font-size: 0.88rem; }
-  .sha .lbl { font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-  code.hash { font-family: var(--mono); font-size: 0.82rem; color: var(--fg); word-break: break-all; }
-  footer { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--fg-muted); font-size: 0.93rem; }
-  footer p { margin: 0; }
-  @media (max-width: 520px) {
-    body { font-size: 16px; }
-    .wrap { padding: 0 18px 56px; }
-    h1 { margin-top: 36px; }
-    .seg button { padding: 6px 9px; }
-    dl.keys { grid-template-columns: 1fr; gap: 4px 0; }
-    dl.keys dd { margin-bottom: 14px; }
-  }
-</style>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<div class="wrap">
 
-  <header class="hero">
-    <div class="topbar">
-      <span class="wordmark">Vimfari</span>
-      <div class="toggles">
-        <div class="seg" role="group" aria-label="Theme">
-          <button type="button" data-theme-choice="auto" aria-pressed="true" data-i18n="theme.auto">Auto</button>
-          <button type="button" data-theme-choice="light" aria-pressed="false" data-i18n="theme.light">Light</button>
-          <button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="theme.dark">Dark</button>
-        </div>
-        <div class="seg" role="group" aria-label="Language">
-          <button type="button" data-lang-choice="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang-choice="zh" aria-pressed="false">中文</button>
-        </div>
+<header class="nav-edge">
+  <a class="wordmark" href="#top"><img src="icon.svg" alt="" width="28" height="28"><span>Vimfari</span></a>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-choice="auto" aria-pressed="true" data-i18n="theme.auto">Auto</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false" data-i18n="theme.light">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="theme.dark">Dark</button>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang-choice="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang-choice="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <h1 data-i18n="hero.title">Safari, without the mouse.</h1>
+    <p class="lede" data-i18n="hero.lede">Vim-style keys for scrolling, links, tabs and search.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#download" data-i18n="hero.download">Download for macOS</a>
+      <a class="link-arrow" href="https://github.com/ehaagwlke/vimfari" data-i18n="hero.github">View on GitHub →</a>
+    </div>
+  </section>
+
+  <section class="map" id="map" data-layer="base" aria-labelledby="map-title">
+    <h2 id="map-title" class="map-title" data-i18n="map.title">Press a key, or tap one.</h2>
+    <div class="map-bar">
+      <div class="legend" role="group" aria-label="Filter by group">
+        <button type="button" class="chip" data-filter="scroll" aria-pressed="false" data-i18n="keys.scroll.title">Scroll</button>
+        <button type="button" class="chip" data-filter="history" aria-pressed="false" data-i18n="keys.history.title">History</button>
+        <button type="button" class="chip" data-filter="tabs" aria-pressed="false" data-i18n="keys.tabs.title">Tabs</button>
+        <button type="button" class="chip" data-filter="links" aria-pressed="false" data-i18n="keys.links.title">Links</button>
+        <button type="button" class="chip" data-filter="find" aria-pressed="false" data-i18n="keys.find.title">Find</button>
+        <button type="button" class="chip" data-filter="other" aria-pressed="false" data-i18n="keys.other.title">Other</button>
+        <button type="button" id="shift-toggle" class="chip chip-shift" aria-pressed="false"><kbd>Shift</kbd></button>
       </div>
     </div>
-    <h1>Vimfari</h1>
-    <p class="tagline" data-i18n="hero.tagline">Vim-style keyboard navigation for Safari on macOS.</p>
-    <p class="sub" data-i18n="hero.sub">Scroll, follow links, switch tabs and search without leaving the keyboard.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari" data-i18n="hero.github">View on GitHub</a>
-      <a class="btn btn-ghost" href="#download" data-i18n="hero.download">Download for macOS</a>
+    <p id="readout" class="readout" role="status" aria-live="polite" data-i18n="map.hint">Pick a key to see what it does.</p>
+
+    <div class="kb" data-layer="base" role="group" aria-label="Keyboard, lowercase keys">
+      <div class="kb-row">
+        <button type="button" class="key" data-key="q" data-seq="">q</button>
+        <button type="button" class="key" data-key="w" data-seq="">w</button>
+        <button type="button" class="key" data-key="e" data-seq="">e</button>
+        <button type="button" class="key" data-key="r" data-seq="" data-act="reload" data-group="other" data-bound>r</button>
+        <button type="button" class="key" data-key="t" data-seq="">t</button>
+        <button type="button" class="key" data-key="y" data-seq="yy" data-act="copyUrl" data-group="other" data-bound>y<span class="seq">yy</span></button>
+        <button type="button" class="key" data-key="u" data-seq="" data-act="halfPageUp" data-group="scroll" data-bound>u</button>
+        <button type="button" class="key" data-key="i" data-seq="">i</button>
+        <button type="button" class="key" data-key="o" data-seq="">o</button>
+        <button type="button" class="key" data-key="p" data-seq="">p</button>
+      </div>
+      <div class="kb-row">
+        <button type="button" class="key" data-key="a" data-seq="">a</button>
+        <button type="button" class="key" data-key="s" data-seq="">s</button>
+        <button type="button" class="key" data-key="d" data-seq="" data-act="halfPageDown" data-group="scroll" data-bound>d</button>
+        <button type="button" class="key" data-key="f" data-seq="" data-act="hints" data-group="links" data-bound>f</button>
+        <button type="button" class="key" data-key="g" data-seq="gg" data-act="scrollTop" data-group="scroll" data-bound>g<span class="seq">gg</span></button>
+        <button type="button" class="key" data-key="h" data-seq="">h</button>
+        <button type="button" class="key" data-key="j" data-seq="" data-act="scrollDown" data-group="scroll" data-bound>j</button>
+        <button type="button" class="key" data-key="k" data-seq="" data-act="scrollUp" data-group="scroll" data-bound>k</button>
+        <button type="button" class="key" data-key="l" data-seq="">l</button>
+        <button type="button" class="key" data-key=";" data-seq="">;</button>
+      </div>
+      <div class="kb-row">
+        <button type="button" class="key" data-key="z" data-seq="">z</button>
+        <button type="button" class="key" data-key="x" data-seq="" data-act="closeTab" data-group="tabs" data-bound>x</button>
+        <button type="button" class="key" data-key="c" data-seq="">c</button>
+        <button type="button" class="key" data-key="v" data-seq="">v</button>
+        <button type="button" class="key" data-key="b" data-seq="">b</button>
+        <button type="button" class="key" data-key="n" data-seq="" data-act="findNext" data-group="find" data-bound>n</button>
+        <button type="button" class="key" data-key="m" data-seq="">m</button>
+        <button type="button" class="key" data-key="," data-seq="">,</button>
+        <button type="button" class="key" data-key="." data-seq="">.</button>
+        <button type="button" class="key" data-key="/" data-seq="" data-act="find" data-group="find" data-bound>/</button>
+      </div>
     </div>
-  </header>
 
-  <main>
-    <figure class="demo">
-      <img src="demo.png" alt="Vimfari link hints shown on a Safari page" loading="lazy" onerror="this.closest('figure').hidden=true">
-      <figcaption data-i18n="demo.caption">Press f to label every link, then type the letters to follow one.</figcaption>
-    </figure>
+    <div class="kb" data-layer="shift" hidden role="group" aria-label="Keyboard, with Shift held">
+      <div class="kb-row">
+        <button type="button" class="key" data-key="Q" data-seq="">Q</button>
+        <button type="button" class="key" data-key="W" data-seq="">W</button>
+        <button type="button" class="key" data-key="E" data-seq="">E</button>
+        <button type="button" class="key" data-key="R" data-seq="">R</button>
+        <button type="button" class="key" data-key="T" data-seq="">T</button>
+        <button type="button" class="key" data-key="Y" data-seq="">Y</button>
+        <button type="button" class="key" data-key="U" data-seq="">U</button>
+        <button type="button" class="key" data-key="I" data-seq="">I</button>
+        <button type="button" class="key" data-key="O" data-seq="">O</button>
+        <button type="button" class="key" data-key="P" data-seq="">P</button>
+      </div>
+      <div class="kb-row">
+        <button type="button" class="key" data-key="A" data-seq="">A</button>
+        <button type="button" class="key" data-key="S" data-seq="">S</button>
+        <button type="button" class="key" data-key="D" data-seq="">D</button>
+        <button type="button" class="key" data-key="F" data-seq="" data-act="hintsNewTab" data-group="links" data-bound>F</button>
+        <button type="button" class="key" data-key="G" data-seq="" data-act="scrollBottom" data-group="scroll" data-bound>G</button>
+        <button type="button" class="key" data-key="H" data-seq="" data-act="back" data-group="history" data-bound>H</button>
+        <button type="button" class="key" data-key="J" data-seq="" data-act="prevTab" data-group="tabs" data-bound>J</button>
+        <button type="button" class="key" data-key="K" data-seq="" data-act="nextTab" data-group="tabs" data-bound>K</button>
+        <button type="button" class="key" data-key="L" data-seq="" data-act="forward" data-group="history" data-bound>L</button>
+        <button type="button" class="key" data-key=":" data-seq="">:</button>
+      </div>
+      <div class="kb-row">
+        <button type="button" class="key" data-key="Z" data-seq="">Z</button>
+        <button type="button" class="key" data-key="X" data-seq="">X</button>
+        <button type="button" class="key" data-key="C" data-seq="">C</button>
+        <button type="button" class="key" data-key="V" data-seq="">V</button>
+        <button type="button" class="key" data-key="B" data-seq="">B</button>
+        <button type="button" class="key" data-key="N" data-seq="" data-act="findPrev" data-group="find" data-bound>N</button>
+        <button type="button" class="key" data-key="M" data-seq="">M</button>
+        <button type="button" class="key" data-key="&lt;" data-seq="">&lt;</button>
+        <button type="button" class="key" data-key="&gt;" data-seq="">&gt;</button>
+        <button type="button" class="key" data-key="?" data-seq="">?</button>
+      </div>
+    </div>
 
-    <section id="keys" aria-labelledby="keys-heading">
-      <h2 id="keys-heading" data-i18n="keys.heading">Keys</h2>
+    <p class="map-note" data-i18n="map.note">Letters are case-sensitive. Shortcuts are ignored while you type in text fields. Rebind any of them in the settings page.</p>
+
+    <details class="allkeys">
+      <summary data-i18n="map.all">All shortcuts as a list</summary>
 
       <h3 data-i18n="keys.scroll.title">Scroll</h3>
       <dl class="keys">
@@ -164,7 +176,7 @@
         <dt><kbd>f</kbd></dt><dd data-i18n="keys.links.f">show link hints, open in current tab</dd>
         <dt><kbd>F</kbd></dt><dd data-i18n="keys.links.shiftf">show link hints, open in new background tab</dd>
       </dl>
-      <p class="note" data-i18n-html="keys.links.note">Then type the letters shown on a hint; <kbd>Backspace</kbd> edits, <kbd>Esc</kbd> cancels.</p>
+      <p class="map-note" data-i18n-html="keys.links.note">Then type the letters shown on a hint; <kbd>Backspace</kbd> edits, <kbd>Esc</kbd> cancels.</p>
 
       <h3 data-i18n="keys.find.title">Find</h3>
       <dl class="keys">
@@ -178,53 +190,94 @@
         <dt><kbd>r</kbd></dt><dd data-i18n="keys.other.r">reload page</dd>
         <dt><kbd>Esc</kbd></dt><dd data-i18n="keys.other.esc">cancel / leave a field</dd>
       </dl>
+    </details>
+  </section>
 
-      <p class="note" data-i18n="keys.note">Keys are ignored while you type in text fields.</p>
-    </section>
+  <figure class="demo">
+    <img src="demo.png" alt="Vimfari link hints shown on a Safari page" loading="lazy" onerror="this.closest('figure').hidden=true">
+    <figcaption data-i18n="demo.caption">Press f to label every link, then type the letters to follow one.</figcaption>
+  </figure>
 
-    <section id="download" aria-labelledby="download-heading">
-      <h2 id="download-heading" data-i18n="dl.heading">Download</h2>
-      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari/releases/latest/download/Vimfari-1.0-macos.zip" data-i18n="dl.button">Download Vimfari 1.0 for macOS</a>
-      <p class="dl-line" data-i18n="dl.meta">macOS 12 or later · Apple Silicon and Intel · 534 KB</p>
-      <p class="sha"><span class="lbl" data-i18n="dl.sha">SHA-256</span> <code class="hash">248524c8df1cc06f9b72c25af54b97239f029ba38674d1070549dd03fec6218d</code></p>
-    </section>
+  <section id="download" class="download" aria-labelledby="dl-title">
+    <h2 id="dl-title" data-i18n="dl.heading">Download</h2>
+    <div class="dl-main">
+      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari/releases/latest/download/Vimfari-1.0.1-macos.zip" data-i18n="dl.button">Download Vimfari 1.0.1 for macOS</a>
+      <p class="dl-note" data-i18n="dl.note">Not notarized by Apple, so macOS and Safari need a few extra steps — see the install guide.</p>
+    </div>
+    <dl class="spec">
+      <dt data-i18n="spec.version">Version</dt><dd>1.0.1</dd>
+      <dt data-i18n="spec.requires">Requires</dt><dd data-i18n="spec.requires.v">macOS 12 or later</dd>
+      <dt data-i18n="spec.runs">Runs on</dt><dd data-i18n="spec.runs.v">Apple Silicon and Intel</dd>
+      <dt data-i18n="spec.size">Size</dt><dd>544 KB</dd>
+      <dt data-i18n="spec.signature">Signature</dt><dd data-i18n="spec.signature.v">Ad-hoc, not notarized</dd>
+      <dt data-i18n="spec.sha">SHA-256</dt><dd><code class="hash">99f72762ebdd4fd52819376f0886d7175371cadf1f45fdb9678510b91593b220</code></dd>
+    </dl>
+  </section>
 
-    <section id="install" aria-labelledby="install-heading">
-      <h2 id="install-heading" data-i18n="install.heading">Install guide</h2>
-      <p class="note" data-i18n="install.note">Vimfari is not notarized by Apple (it is built without a paid developer account), so macOS and Safari need a few extra steps.</p>
-      <ol class="steps">
-        <li data-i18n="install.step1">Download and unzip, then move Vimfari.app to Applications.</li>
-        <li>
+  <section id="install" class="install" aria-labelledby="install-title">
+    <h2 id="install-title" data-i18n="install.heading">Install guide</h2>
+    <ol class="steps">
+      <li>
+        <span class="stage" aria-hidden="true">1.0</span>
+        <div class="step-body" data-i18n="install.step1">Download and unzip, then move Vimfari.app to Applications.</div>
+      </li>
+      <li>
+        <span class="stage" aria-hidden="true">2.0</span>
+        <div class="step-body">
           <span data-i18n="install.step2">Open Terminal and remove the quarantine flag:</span>
           <pre><code>xattr -dr com.apple.quarantine /Applications/Vimfari.app</code></pre>
-        </li>
-        <li data-i18n="install.step3">Open Vimfari.app once. If macOS still blocks it, right-click the app and choose Open.</li>
-        <li data-i18n="install.step4">In Safari open Settings → Advanced and tick “Show features for web developers”, then choose Develop → Allow Unsigned Extensions. Safari resets this each time it quits, so repeat it after restarting Safari.</li>
-        <li data-i18n="install.step5">Open Safari Settings → Extensions, tick Vimfari, then choose “Always Allow on Every Website”.</li>
-        <li data-i18n-html="install.step6">Open any page and press <kbd>j</kbd> / <kbd>k</kbd> to test.</li>
-      </ol>
+        </div>
+      </li>
+      <li>
+        <span class="stage" aria-hidden="true">3.0</span>
+        <div class="step-body" data-i18n="install.step3">Open Vimfari.app once. If macOS still blocks it, right-click the app and choose Open.</div>
+      </li>
+      <li>
+        <span class="stage" aria-hidden="true">4.0</span>
+        <div class="step-body" data-i18n="install.step4">In Safari open Settings → Advanced and tick “Show features for web developers”, then choose Develop → Allow Unsigned Extensions. Safari resets this each time it quits, so repeat it after restarting Safari.</div>
+      </li>
+      <li>
+        <span class="stage" aria-hidden="true">5.0</span>
+        <div class="step-body" data-i18n="install.step5">Open Safari Settings → Extensions, tick Vimfari, then choose “Always Allow on Every Website”.</div>
+      </li>
+      <li>
+        <span class="stage" aria-hidden="true">6.0</span>
+        <div class="step-body" data-i18n-html="install.step6">Open any page and press <kbd>j</kbd> / <kbd>k</kbd> to test.</div>
+      </li>
+    </ol>
 
-      <h3 data-i18n="src.title">Build from source instead</h3>
+    <details class="source">
+      <summary data-i18n="src.title">Build from source instead</summary>
       <ol class="steps">
         <li>
-          <span data-i18n="src.step1">Clone the repository.</span>
-          <pre><code>git clone https://github.com/ehaagwlke/vimfari.git</code></pre>
+          <span class="stage" aria-hidden="true">1.0</span>
+          <div class="step-body">
+            <span data-i18n="src.step1">Clone the repository.</span>
+            <pre><code>git clone https://github.com/ehaagwlke/vimfari.git</code></pre>
+          </div>
         </li>
         <li>
-          <span data-i18n-html="src.step2">Build it, replacing <code class="inline">&lt;your team id&gt;</code> with your own Apple developer team identifier.</span>
-          <pre><code>xcodebuild -project "xcode/Vimfari/Vimfari.xcodeproj" -scheme Vimfari -configuration Debug -derivedDataPath xcode/build -allowProvisioningUpdates DEVELOPMENT_TEAM=&lt;your team id&gt; build</code></pre>
+          <span class="stage" aria-hidden="true">2.0</span>
+          <div class="step-body">
+            <span data-i18n-html="src.step2">Build it, replacing <code class="inline">&lt;your team id&gt;</code> with your own Apple developer team identifier.</span>
+            <pre><code>xcodebuild -project "xcode/Vimfari/Vimfari.xcodeproj" -scheme Vimfari -configuration Debug -derivedDataPath xcode/build -allowProvisioningUpdates DEVELOPMENT_TEAM=&lt;your team id&gt; build</code></pre>
+          </div>
         </li>
-        <li data-i18n-html="src.step3">Copy the built <code class="inline">Vimfari.app</code> from <code class="inline">xcode/build/Build/Products/Debug</code> to <code class="inline">~/Applications</code> and open it once.</li>
+        <li>
+          <span class="stage" aria-hidden="true">3.0</span>
+          <div class="step-body" data-i18n-html="src.step3">Copy the built <code class="inline">Vimfari.app</code> from <code class="inline">xcode/build/Build/Products/Debug</code> to <code class="inline">~/Applications</code> and open it once.</div>
+        </li>
       </ol>
-      <p class="note" data-i18n="src.note">After rebuilding, delete the copy in the build folder so Safari does not list a duplicate.</p>
-    </section>
-  </main>
+      <p class="map-note" data-i18n="src.note">After rebuilding, delete the copy in the build folder so Safari does not list a duplicate.</p>
+    </details>
+  </section>
 
-  <footer>
-    <p data-i18n-html="footer.note">Vimfari is a small open-source project. <a href="https://github.com/ehaagwlke/vimfari">Source on GitHub</a>.</p>
-  </footer>
+</main>
 
-</div>
+<footer class="foot-line">
+  <p data-i18n-html="footer.note">Vimfari is a small open-source project. <a href="https://github.com/ehaagwlke/vimfari">Source on GitHub</a>.</p>
+</footer>
+
 <script src="app.js" defer></script>
 </body>
 </html>
