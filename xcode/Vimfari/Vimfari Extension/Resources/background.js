@@ -45,3 +45,8 @@ api.runtime.onMessage.addListener((message, sender) => {
       break; // 'copy' and anything unknown are intentionally ignored here.
   }
 });
+
+// Toolbar button: open the settings page.
+if (api.action && api.action.onClicked) {
+  api.action.onClicked.addListener(() => api.runtime.openOptionsPage());
+}

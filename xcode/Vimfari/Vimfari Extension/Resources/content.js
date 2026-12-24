@@ -9,15 +9,19 @@
 
   const Z_MAX = 2147483647;            // top-most z-index for every injected element
   const HINT_CHARS = 'sadfjklewcmpgh'; // alphabet used for link hint codes
-  const SEQ_TIMEOUT = 800;             // ms window for two-key sequences (gg, yy)
+  const SEQ_TIMEOUT = 800;             // ms window for buffering a multi-key sequence
   const TOAST_MS = 1200;               // toast auto-remove delay
   const HINT_SELECTOR =
     'a[href], button, input:not([type="hidden"]), select, textarea, ' +
     '[role="button"], [role="link"], [onclick], [tabindex]:not([tabindex="-1"])';
 
   // ------------------------------------------------------------------ state --
-  let pendingKey = '';  // first key of a two-key sequence ('g' or 'y')
-  let pendingAt = 0;    // timestamp of pendingKey
+  // Keymap index: exact sequence -> action id, plus proper prefixes of every
+  // sequence. Defaults are active from the start, the stored keymap replaces
+  // them as soon as Vimfari.load() resolves.
+  let lookup = Vimfari.buildLookup(Vimfari.defaultBindings());
+  let buffer = '';      // keys typed so far in a multi-key sequence
+  let bufferAt = 0;     // timestamp of the last buffered key
   let lastQuery = '';   // last find query, reused by n / N
   let hintMode = null;  // { newTab, overlay, hints: [{code, el, label}], typed }
   let findBar = null;   // container of the find input (null when closed)
@@ -214,7 +218,7 @@
   /** Returns true when the key was consumed by hint mode. */
   function handleHintKey(e) {
     const key = e.key;
-    if (key === 'Escape') { exitHints(); pendingKey = ''; return true; }
+    if (key === 'Escape') { exitHints(); buffer = ''; return true; }
     if (key === 'Backspace') {
       if (hintMode.typed) { hintMode.typed = hintMode.typed.slice(0, -1); refreshHints(); }
       return true;
@@ -232,37 +236,49 @@
   }
 
   // ------------------------------------------------------------- normal mode --
+  // What each keymap action does, keyed by the action ids in Vimfari.ACTIONS.
+  const ACTIONS_IMPL = {
+    scrollDown: () => scrollByInstant(60),
+    scrollUp: () => scrollByInstant(-60),
+    halfPageDown: () => scrollByInstant(window.innerHeight / 2),
+    halfPageUp: () => scrollByInstant(-window.innerHeight / 2),
+    scrollTop: () => scrollToInstant(0),
+    scrollBottom: () => scrollToInstant(document.documentElement.scrollHeight),
+    back: () => history.back(),
+    forward: () => history.forward(),
+    prevTab: () => sendTab('prev'),
+    nextTab: () => sendTab('next'),
+    closeTab: () => sendTab('close'),
+    hints: () => startHints(false),
+    hintsNewTab: () => startHints(true),
+    find: () => openFindBar(),
+    findNext: () => { if (lastQuery) { try { window.find(lastQuery, false, false, true); } catch (err) { /* ignore */ } } },
+    findPrev: () => { if (lastQuery) { try { window.find(lastQuery, false, true, true); } catch (err) { /* ignore */ } } },
+    copyUrl: () => copyUrl()
+  };
+
+  /** Run a bound action id; an id with no implementation is still consumed. */
+  function runAction(id) {
+    const fn = ACTIONS_IMPL[id];
+    if (fn) fn();
+  }
+
   /** Returns true when the key was handled (caller prevents default + propagation). */
   function handleNormalKey(e) {
     const key = e.key, now = Date.now();
-    if (pendingKey && now - pendingAt > SEQ_TIMEOUT) pendingKey = ''; // stale first key
+    if (key === 'Escape') { buffer = ''; return true; } // Escape drops any pending chord
+    if (key.length !== 1) return false;                 // non-printable keys belong to the page
+    if (now - bufferAt > SEQ_TIMEOUT) buffer = '';      // stale chord start
 
-    // Complete pending sequences first: gg (top), yy (copy URL).
-    if (pendingKey === 'g' && key === 'g') { pendingKey = ''; scrollToInstant(0); return true; }
-    if (pendingKey === 'y' && key === 'y') { pendingKey = ''; copyUrl(); return true; }
-    pendingKey = ''; // any other key cancels the sequence
+    const candidate = buffer + key;
+    if (lookup.exact.has(candidate)) { buffer = ''; runAction(lookup.exact.get(candidate)); return true; }
+    if (lookup.prefixes.has(candidate)) { buffer = candidate; bufferAt = now; return true; }
 
-    switch (key) {
-      case 'j': scrollByInstant(60); return true;
-      case 'k': scrollByInstant(-60); return true;
-      case 'd': scrollByInstant(window.innerHeight / 2); return true;
-      case 'u': scrollByInstant(-window.innerHeight / 2); return true;
-      case 'g': pendingKey = 'g'; pendingAt = now; return true;
-      case 'y': pendingKey = 'y'; pendingAt = now; return true;
-      case 'G': scrollToInstant(document.documentElement.scrollHeight); return true;
-      case 'H': history.back(); return true;
-      case 'L': history.forward(); return true;
-      case 'J': sendTab('prev'); return true;
-      case 'K': sendTab('next'); return true;
-      case 'x': sendTab('close'); return true;
-      case '/': openFindBar(); return true;
-      case 'n': if (lastQuery) { try { window.find(lastQuery, false, false, true); } catch (err) { /* ignore */ } } return !!lastQuery;
-      case 'N': if (lastQuery) { try { window.find(lastQuery, false, true, true); } catch (err) { /* ignore */ } } return !!lastQuery;
-      case 'f': startHints(false); return true;
-      case 'F': startHints(true); return true;
-      case 'Escape': return true; // clears any pending key
-      default: return false;
-    }
+    // The buffered chord went nowhere: give the bare key a chance of its own.
+    buffer = '';
+    if (lookup.exact.has(key)) { runAction(lookup.exact.get(key)); return true; }
+    if (lookup.prefixes.has(key)) { buffer = key; bufferAt = now; return true; }
+    return false; // unbound key: let the page see it
   }
 
   // ---------------------------------------------------------- key dispatcher --
@@ -289,6 +305,10 @@
 
     if (handleNormalKey(e)) { e.preventDefault(); e.stopPropagation(); }
   }
+
+  // ------------------------------------------------------------ keymap load --
+  Vimfari.load().then((b) => { lookup = Vimfari.buildLookup(b); buffer = ''; });
+  Vimfari.onChange((b) => { lookup = Vimfari.buildLookup(b); buffer = ''; });
 
   window.addEventListener('keydown', onKeydown, true);
 })();

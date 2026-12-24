@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vimfari settings</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --bg: #0e1116; --bg-soft: #161b22; --fg: #e6edf3; --fg-muted: #9aa7b4;
+    --rule: #26303b; --accent: #8fd18f; --accent-ink: #0b1f10;
+    --warn: #e0b45c; --warn-line: rgba(224, 180, 92, 0.55); --warn-bg: rgba(224, 180, 92, 0.11);
+    --danger: #ff7b72; --danger-bg: rgba(255, 123, 114, 0.12);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #fbfcfd; --bg-soft: #eef2f6; --fg: #12181e; --fg-muted: #55616d;
+      --rule: #d3dbe2; --accent: #1c6b32; --accent-ink: #f4fbf5;
+      --warn: #8a5a00; --warn-line: #d8b26a; --warn-bg: rgba(180, 130, 0, 0.1);
+      --danger: #b3261e; --danger-bg: rgba(179, 38, 30, 0.08);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 64px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+  header { padding: 44px 0 0; }
+  h1 { font-family: var(--mono); font-weight: 700; font-size: clamp(1.8rem, 5.5vw, 2.4rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
+  h1 span { color: var(--accent); font-weight: 400; }
+  .lead { margin: 0 0 28px; color: var(--fg-muted); font-size: 1rem; }
+
+  #problems { margin: 0 0 28px; padding: 12px 16px; border: 1px solid var(--warn-line); border-left-width: 3px; border-radius: 6px; background: var(--warn-bg); color: var(--fg); font-size: 0.92rem; }
+  #problems::before { content: "! "; font-family: var(--mono); color: var(--warn); font-weight: 700; }
+  #problems :is(p, ul) { margin: 0; }
+  #problems ul { margin: 6px 0 0; padding-left: 1.2em; }
+  #problems li::marker { color: var(--warn); }
+
+  section.group { margin-top: 32px; }
+  .group-title { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: var(--fg-muted); margin: 0 0 4px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .rows { display: flex; flex-direction: column; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 8px 20px; padding: 12px 0; }
+  .row + .row { border-top: 1px solid var(--rule); }
+  .row-label { font-size: 0.95rem; }
+  .row-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+
+  ul.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  ul.chips:empty { display: none; }
+  li.chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 3px 2px 4px; border: 1px solid var(--rule); border-radius: 9px; background: var(--bg-soft); }
+  li.chip kbd.seq { font-family: var(--mono); font-size: 0.86rem; line-height: 1.4; display: inline-block; min-width: 1.9em; text-align: center; padding: 3px 8px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 6px; background: var(--bg); color: var(--fg); white-space: nowrap; }
+  li.chip.has-problem, li.chip.has-problem kbd.seq { border-color: var(--warn); }
+  li.chip.has-problem { background: var(--warn-bg); }
+  .chip-edit, .chip-remove { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--fg-muted); font: inherit; font-size: 0.85rem; line-height: 1; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; }
+  .chip-edit:hover { background: var(--bg); color: var(--accent); }
+  .chip-remove:hover { background: var(--bg); color: var(--danger); }
+
+  form.editor { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  input.seq-input { font-family: var(--mono); font-size: 0.86rem; width: 6ch; padding: 4px 6px; text-align: center; color: var(--fg); background: var(--bg); border: 1px solid var(--accent); border-radius: 6px; appearance: none; -webkit-appearance: none; }
+  input.seq-input:focus { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+  .editor-ok, .editor-cancel { appearance: none; -webkit-appearance: none; border: 1px solid var(--rule); background: var(--bg); color: var(--fg-muted); font: inherit; font-size: 0.82rem; line-height: 1; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; }
+  .editor-ok:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-soft); }
+  .editor-cancel:hover { border-color: var(--danger); color: var(--danger); background: var(--bg-soft); }
+  .input-error { flex: 1 0 100%; width: 100%; margin: 2px 0 0; font-size: 0.82rem; color: var(--danger); }
+  p.input-error { margin: 2px 0 0; }
+
+  .row-empty { color: var(--fg-muted); font-style: italic; font-size: 0.9rem; }
+  .add-btn, .row-reset { appearance: none; -webkit-appearance: none; border: 1px solid var(--rule); background: transparent; color: var(--fg-muted); font: inherit; font-size: 0.82rem; font-weight: 600; line-height: 1.2; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .row-reset { border-style: dashed; }
+  .row-reset:hover { border-color: var(--accent); border-style: solid; color: var(--accent); }
+  .add-btn:focus-visible, .row-reset:focus-visible, .chip-edit:focus-visible, .chip-remove:focus-visible, .editor-ok:focus-visible, .editor-cancel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  .btn-danger { appearance: none; -webkit-appearance: none; border: 1px solid var(--danger); background: transparent; color: var(--danger); font: inherit; font-size: 0.92rem; font-weight: 600; padding: 9px 16px; border-radius: 8px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+  .btn-danger:hover { background: var(--danger); color: var(--bg); }
+  #status { color: var(--fg-muted); font-size: 0.88rem; opacity: 0; transition: opacity 0.28s ease; }
+  #status:not(:empty) { opacity: 1; }
+
+  section.notes { margin-top: 48px; }
+  section.notes h2 { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: var(--fg-muted); margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  section.notes ul { margin: 0; padding-left: 1.2em; color: var(--fg-muted); font-size: 0.94rem; }
+  section.notes li { margin-bottom: 10px; }
+  section.notes li::marker { color: var(--accent); font-family: var(--mono); }
+  section.notes kbd { font-family: var(--mono); font-size: 0.82rem; line-height: 1.4; display: inline-block; min-width: 1.8em; text-align: center; padding: 2px 6px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5px; background: var(--bg-soft); color: var(--fg); white-space: nowrap; }
+
+  @media (max-width: 460px) {
+    body { font-size: 15px; }
+    .wrap { padding: 0 16px 48px; }
+    header { padding-top: 32px; }
+    .row { grid-template-columns: 1fr; gap: 6px; padding: 12px 0; }
+    .row-body { gap: 6px; }
+    .group-title, section.notes h2 { letter-spacing: 0.12em; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Vimfari <span>settings</span></h1>
+    <p class="lead">Add, change or remove keyboard shortcuts. Changes save automatically and apply to open tabs.</p>
+  </header>
+
+  <div id="problems" role="alert" hidden></div>
+
+  <main id="groups"></main>
+
+  <div class="toolbar">
+    <button id="reset-all" type="button" class="btn-danger">Reset all to defaults</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+
+  <section class="notes">
+    <h2>Fixed keys</h2>
+    <ul>
+      <li><kbd>Esc</kbd> cancels link hints, find and pending sequences.</li>
+      <li>While link hints are showing, letters pick a hint and cannot be rebound.</li>
+      <li>Shortcuts are ignored while you type in text fields.</li>
+      <li>A shortcut is 1–3 printable characters, for example <kbd>j</kbd>, <kbd>G</kbd> or <kbd>gg</kbd>. Letters are case-sensitive.</li>
+    </ul>
+  </section>
+
+</div>
+<script src="shared.js"></script><script src="options.js"></script>
+</body>
+</html>
