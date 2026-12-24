@@ -36,6 +36,14 @@
     catch (err) { /* extension context may be gone; ignore */ }
   }
 
+  /** Reopen the most recently closed tab; the background answers { ok } and we toast when none is left. */
+  function restoreTab() {
+    try {
+      const p = api.runtime.sendMessage({ type: 'tab', action: 'restore' });
+      if (p && typeof p.then === 'function') p.then((r) => { if (r && r.ok === false) showToast('No closed tabs'); }, () => {});
+    } catch (err) { /* extension context may be gone; ignore */ }
+  }
+
   /** True for elements that should swallow normal-mode keys. */
   function isEditable(el) {
     if (!el || el.nodeType !== 1) return false;
@@ -351,6 +359,7 @@
     prevTab: () => sendTab('prev'),
     nextTab: () => sendTab('next'),
     closeTab: () => sendTab('close'),
+    restoreTab: () => restoreTab(),
     hints: () => startHints(false),
     hintsNewTab: () => startHints(true),
     find: () => openFindBar(),
