@@ -132,6 +132,28 @@
   }
 
   // ------------------------------------------------------------ link hints --
+  /**
+   * Where the hint label for `el` should go: the first visible point down its left edge (or its
+   * centre), or null when something else (sticky header, modal, menu) covers it completely.
+   * "Visible" means elementFromPoint returns the element itself or one of its descendants.
+   */
+  function anchorOf(el, rect) {
+    const maxX = window.innerWidth - 1, maxY = window.innerHeight - 1;
+    const hits = (px, py) => {
+      const hit = document.elementFromPoint(Math.min(maxX, Math.max(0, px)), Math.min(maxY, Math.max(0, py)));
+      return !!hit && (hit === el || el.contains(hit));
+    };
+    const x = rect.left + Math.min(4, rect.width / 2);
+    const inset = Math.min(4, rect.height / 2);
+    for (let dy = inset, n = 0; dy < rect.height && n < 14; dy += 6, n++) {
+      if (hits(x, rect.top + dy)) return { left: rect.left, top: rect.top + dy - inset };
+    }
+    if (hits(rect.left + rect.width / 2, rect.top + rect.height / 2)) {
+      return { left: rect.left, top: rect.top + Math.max(0, rect.height / 2 - 8) };
+    }
+    return null;
+  }
+
   /** Collect visible, in-viewport clickable elements along with their rects. */
   function collectTargets() {
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -146,7 +168,9 @@
       if (rect.bottom <= 0 || rect.right <= 0 || rect.top >= vh || rect.left >= vw) continue;
       const cs = window.getComputedStyle(el);
       if (!cs || cs.visibility === 'hidden' || cs.visibility === 'collapse' || cs.display === 'none') continue;
-      out.push({ el, rect });
+      const anchor = anchorOf(el, rect);
+      if (!anchor) continue;                              // covered by something else
+      out.push({ el, rect, anchor });
     }
     return out;
   }
@@ -181,8 +205,9 @@
     for (const h of hintMode.hints) {
       const r = h.el.getBoundingClientRect();
       const inView = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;
-      h.label.style.visibility = inView ? 'visible' : 'hidden';
-      if (inView) { h.label.style.left = Math.max(0, r.left) + 'px'; h.label.style.top = Math.max(0, r.top) + 'px'; }
+      const a = inView ? anchorOf(h.el, r) : null;
+      h.label.style.visibility = a ? 'visible' : 'hidden';
+      if (a) { h.label.style.left = Math.max(0, a.left) + 'px'; h.label.style.top = Math.max(0, a.top) + 'px'; }
     }
   }
 
@@ -224,12 +249,12 @@
     overlay.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;margin:0;padding:0;pointer-events:none;z-index:' + Z_MAX + ';';
 
     const hints = [];
-    targets.forEach(({ el, rect }, i) => {
+    targets.forEach(({ el, anchor }, i) => {
       const label = document.createElement('div');
       label.textContent = codes[i];
       label.style.cssText = 'position:fixed;z-index:' + Z_MAX + ';background:#ffff00;color:#000;font:bold 12px/1.2 monospace;padding:1px 3px;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,0.4);pointer-events:none;white-space:nowrap;';
-      label.style.left = Math.max(0, rect.left) + 'px';
-      label.style.top = Math.max(0, rect.top) + 'px';
+      label.style.left = Math.max(0, anchor.left) + 'px';
+      label.style.top = Math.max(0, anchor.top) + 'px';
       overlay.appendChild(label);
       hints.push({ code: codes[i], el, label });
     });
