@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Vimfari",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Keyboard navigation for Safari",
   "permissions": [
     "tabs",
