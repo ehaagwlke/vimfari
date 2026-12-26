@@ -1,4 +1,4 @@
-/* Vimium Lite — content script.
+/* Vimfari — content script.
  * Plain IIFE, no modules, no dependencies. All UI is injected with inline styles only.
  * A single capture-phase keydown listener on window drives normal mode, link hints and find mode.
  */

@@ -1,5 +1,5 @@
 'use strict';
-// Vimium Lite background service worker: handles tab* commands from content scripts.
+// Vimfari background service worker: handles tab* commands from content scripts.
 const api = typeof browser !== 'undefined' ? browser : chrome;
 
 // api.tabs.query may be callback-based (Chrome) or promise-based; support both.

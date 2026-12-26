@@ -4,6 +4,8 @@
 
 Vimfari 是适用于 macOS 上 Safari 的极简 Vimium 风格键盘导航扩展。
 
+Vimfari 是独立实现，与 Vimium 项目无关，也没有基于 Vimium 的代码。
+
 | 按键 | 功能 |
 | --- | --- |
 | `j` | 向下滚动 |
@@ -47,3 +49,7 @@ xcodebuild -project "xcode/Vimfari/Vimfari.xcodeproj" -scheme Vimfari \
 5. 打开一次应用。
 
 安装完成后，打开 Safari →「设置」→「扩展」，勾选 Vimfari。
+
+## 许可证
+
+MIT，详见 [LICENSE](LICENSE)。
