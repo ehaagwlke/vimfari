@@ -21,8 +21,8 @@
   }
 })();
 </script>
-<link rel="stylesheet" href="tokens.css?v=10">
-<link rel="stylesheet" href="site.css?v=10">
+<link rel="stylesheet" href="tokens.css?v=11">
+<link rel="stylesheet" href="site.css?v=11">
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-569V2TH6');</script>
 <!-- End Google Tag Manager -->
@@ -209,17 +209,63 @@
   <section id="download" class="download" aria-labelledby="dl-title">
     <h2 id="dl-title" data-i18n="dl.heading">Download</h2>
     <div class="dl-main">
-      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari/releases/latest/download/Vimfari-1.0.8-macos.zip" data-i18n="dl.button">Download Vimfari 1.0.8 for macOS</a>
+      <a class="btn btn-primary" href="https://github.com/ehaagwlke/vimfari/releases/latest/download/Vimfari-1.0.9-macos.zip" data-i18n="dl.button">Download Vimfari 1.0.9 for macOS</a>
       <p class="dl-note" data-i18n="dl.note">Not notarized by Apple, so macOS and Safari need a few extra steps — see the install guide.</p>
     </div>
     <dl class="spec">
-      <dt data-i18n="spec.version">Version</dt><dd>1.0.8</dd>
+      <dt data-i18n="spec.version">Version</dt><dd>1.0.9</dd>
       <dt data-i18n="spec.requires">Requires</dt><dd data-i18n="spec.requires.v">macOS 12 or later</dd>
       <dt data-i18n="spec.runs">Runs on</dt><dd data-i18n="spec.runs.v">Apple Silicon and Intel</dd>
-      <dt data-i18n="spec.size">Size</dt><dd>549 KB</dd>
+      <dt data-i18n="spec.size">Size</dt><dd>515 KB</dd>
       <dt data-i18n="spec.signature">Signature</dt><dd data-i18n="spec.signature.v">Ad-hoc, not notarized</dd>
-      <dt data-i18n="spec.sha">SHA-256</dt><dd><code class="hash">037093737ab1cd25f8cebcfede30f8cd816e0fe16d8623372016bbb2dc7914db</code></dd>
+      <dt data-i18n="spec.sha">SHA-256</dt><dd><code class="hash">270c00da954bbd3c2f819b679bdf74a8c52a812f06e4f3f1e03300e2d43c53b3</code></dd>
     </dl>
+  </section>
+
+  <section id="changelog" class="changelog" aria-labelledby="cl-title">
+    <h2 id="cl-title" data-i18n="cl.heading">Changelog</h2>
+    <ol class="releases">
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.9</span><time class="rel-date" datetime="2026-12-26">2026-12-26</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v109">Scroll keys (j / k / d / u / gg / G) now work on single-page apps that scroll an inner container instead of the page.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.8</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v108">X (Shift+x) reopens the last closed tab, repeatedly. Rebindable in settings.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.7</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v107">Settings page shows the version number, and one global Add shortcut button replaces the add button on every row.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.6</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v106">gi focuses the first text input or textarea on the page.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.5</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v105">Link hints skip links covered by sticky headers or overlays, and label partly covered links on their visible part.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.4</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v104">Link hints refresh after scrolling and cover summary toggles.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.3</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v103">Settings page in English / Chinese and Auto / Light / Dark theme. Link hints no longer move the page.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.2</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v102">Link-hint labels follow their elements when the page scrolls or resizes.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.1</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v101">Settings page for editing shortcuts, r to reload the page, and an app icon.</li></ul>
+      </li>
+      <li class="release">
+        <div class="rel-head"><span class="rel-ver">1.0.0</span><time class="rel-date" datetime="2026-12-24">2026-12-24</time></div>
+        <ul class="rel-notes"><li data-i18n="cl.v100">First release: Vim-style keyboard navigation for Safari on macOS 12 or later.</li></ul>
+      </li>
+    </ol>
   </section>
 
   <section id="install" class="install" aria-labelledby="install-title">
@@ -286,6 +332,6 @@
   <p data-i18n-html="footer.note">Vimfari is a small open-source project. <a href="https://github.com/ehaagwlke/vimfari">Source on GitHub</a>.</p>
 </footer>
 
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=11" defer></script>
 </body>
 </html>
