@@ -13,7 +13,9 @@
   const TOAST_MS = 1200;               // toast auto-remove delay
   const HINT_SELECTOR =
     'a[href], button, input:not([type="hidden"]), select, textarea, ' +
-    'summary, [role="button"], [role="link"], [onclick], [tabindex]:not([tabindex="-1"])';
+    'summary, [role="button"], [role="link"], [role="menuitem"], ' +
+    '[role="menuitemcheckbox"], [role="menuitemradio"], [role="tab"], ' +
+    '[role="option"], [role="treeitem"], [onclick], [tabindex]:not([tabindex="-1"])';
 
   // ------------------------------------------------------------------ state --
   // Keymap index: exact sequence -> action id, plus proper prefixes of every
@@ -243,23 +245,61 @@
     return null;
   }
 
-  /** Collect visible, in-viewport clickable elements along with their rects. */
+  /**
+   * Collect visible, in-viewport clickable elements along with their rects.
+   * Real controls come from HINT_SELECTOR; framework-bound nav items (Vue @click, React onClick)
+   * leave no href and no onclick attribute, so they are picked up from cursor:pointer instead.
+   */
   function collectTargets() {
     const vw = window.innerWidth, vh = window.innerHeight;
     const out = [];
     let nodes;
     try { nodes = document.querySelectorAll(HINT_SELECTOR); } catch (err) { nodes = []; }
 
+    const visibleRect = (el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;  // zero-size => invisible
+      if (rect.bottom <= 0 || rect.right <= 0 || rect.top >= vh || rect.left >= vw) return null;
+      const cs = window.getComputedStyle(el);
+      if (!cs || cs.visibility === 'hidden' || cs.visibility === 'collapse' || cs.display === 'none') return null;
+      return { rect, cs };
+    };
+
+    const base = new Set();
     for (const el of nodes) {
       if (el.disabled) continue;                          // skip disabled controls
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) continue;  // zero-size => invisible
-      if (rect.bottom <= 0 || rect.right <= 0 || rect.top >= vh || rect.left >= vw) continue;
-      const cs = window.getComputedStyle(el);
-      if (!cs || cs.visibility === 'hidden' || cs.visibility === 'collapse' || cs.display === 'none') continue;
-      const anchor = anchorOf(el, rect);
+      const vis = visibleRect(el);
+      if (!vis) continue;
+      const anchor = anchorOf(el, vis.rect);
       if (!anchor) continue;                              // covered by something else
-      out.push({ el, rect, anchor });
+      base.add(el);
+      out.push({ el, rect: vis.rect, anchor });
+    }
+
+    // Wrappers that hold a real control never get their own label; the control inside does.
+    const wrapsBase = new Set();
+    for (const el of base) {
+      for (let anc = el.parentElement; anc && anc !== document.body; anc = anc.parentElement) wrapsBase.add(anc);
+    }
+
+    const derived = new Set();
+    let all = [];
+    try { all = document.querySelectorAll('body *'); } catch (err) { all = []; }
+    for (const el of all) {
+      if (base.has(el) || derived.has(el) || wrapsBase.has(el)) continue;
+      if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') continue;  // skip SVG internals
+      const vis = visibleRect(el);
+      if (!vis) continue;
+      if (vis.cs.pointerEvents === 'none' || vis.cs.cursor !== 'pointer') continue;
+      let nested = false;                                 // a clickable ancestor owns the label
+      for (let anc = el.parentElement; anc && anc !== document.body; anc = anc.parentElement) {
+        if (base.has(anc) || derived.has(anc)) { nested = true; break; }
+      }
+      if (nested) continue;
+      const anchor = anchorOf(el, vis.rect);
+      if (!anchor) continue;                              // covered by something else
+      derived.add(el);
+      out.push({ el, rect: vis.rect, anchor });
     }
     return out;
   }
