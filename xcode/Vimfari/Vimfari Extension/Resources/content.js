@@ -51,14 +51,95 @@
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable === true;
   }
 
+  // -------------------------------------------------------------- scrolling --
+  // Single page apps usually put html/body at height:100%; overflow:hidden and scroll an
+  // inner element, so window.scrollBy/window.scrollTo (which only drive the viewport
+  // scroller) have no effect there. Resolve the real scroll container on every keypress,
+  // because SPAs mount and swap containers while the page stays loaded.
+
+  /** True when an overflow value makes an element a scroll container. */
+  function isScrollOverflow(v) { return v === 'auto' || v === 'scroll' || v === 'overlay'; }
+
+  /** True when el is an in-flow element that has vertical scroll range left. */
+  function isScrollableEl(el) {
+    if (!el || el.nodeType !== 1 || el === document.documentElement) return false;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    if (!isScrollOverflow(cs.overflowY)) return false;
+    return el.scrollHeight - el.clientHeight > 1;
+  }
+
+  /** True when el is scrollable and covers enough of the viewport to be the page scroller. */
+  function isPageScroller(el) {
+    if (!isScrollableEl(el)) return false;
+    const r = el.getBoundingClientRect();
+    const visibleH = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    const visibleW = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
+    return visibleH >= window.innerHeight * 0.3 && visibleW >= window.innerWidth * 0.2;
+  }
+
+  /**
+   * The scrolling target: the document while it still has scroll range, otherwise an inner
+   * scroll container - the one under the viewport center, else the largest visible one.
+   * Returns null when the page has nothing left to scroll.
+   */
+  function scrollTarget() {
+    const root = document.scrollingElement || document.documentElement;
+    if (root && root.scrollHeight - root.clientHeight > 1) return { el: null };
+
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let node = document.elementFromPoint(vw / 2, vh / 2);
+    while (node && node !== document.documentElement) {
+      if (isPageScroller(node)) return { el: node };
+      node = node.parentElement;
+    }
+
+    let best = null, bestArea = 0;
+    for (const el of document.querySelectorAll('body *')) {
+      if (!isPageScroller(el)) continue;
+      const r = el.getBoundingClientRect();
+      const area = Math.min(r.width, vw) * Math.min(r.height, vh);
+      if (area > bestArea) { best = el; bestArea = area; }
+    }
+    return best ? { el: best } : null;
+  }
+
+  /** Visible height of the current scrolling target, used for half page steps. */
+  function scrollTargetHeight(target) {
+    return target && target.el ? target.el.clientHeight : window.innerHeight;
+  }
+
   /** Instant (non-smooth) scrolling, overriding any CSS scroll-behavior. */
   function scrollByInstant(dy) {
-    try { window.scrollBy({ left: 0, top: dy, behavior: 'instant' }); }
-    catch (err) { window.scrollBy(0, dy); }
+    const target = scrollTarget();
+    if (!target) return;
+    if (!target.el) {
+      try { window.scrollBy({ left: 0, top: dy, behavior: 'instant' }); }
+      catch (err) { window.scrollBy(0, dy); }
+      return;
+    }
+    try { target.el.scrollBy({ left: 0, top: dy, behavior: 'instant' }); }
+    catch (err) { target.el.scrollTop += dy; }
   }
-  function scrollToInstant(y) {
-    try { window.scrollTo({ left: window.scrollX, top: y, behavior: 'instant' }); }
-    catch (err) { window.scrollTo(window.scrollX, y); }
+
+  /** Jump to the top or the bottom of whatever currently scrolls. */
+  function scrollToEdge(edge) {
+    const target = scrollTarget();
+    if (!target) return;
+    const top = edge === 'bottom' ? (target.el ? target.el.scrollHeight : document.documentElement.scrollHeight) : 0;
+    if (!target.el) {
+      try { window.scrollTo({ left: window.scrollX, top, behavior: 'instant' }); }
+      catch (err) { window.scrollTo(window.scrollX, top); }
+      return;
+    }
+    const y = edge === 'bottom' ? top - target.el.scrollTop : -target.el.scrollTop;
+    try { target.el.scrollBy({ left: 0, top: y, behavior: 'instant' }); }
+    catch (err) { target.el.scrollTop = top; }
+  }
+
+  /** Scroll by a fraction of the visible page height (positive = down). */
+  function scrollByPage(fraction) {
+    scrollByInstant(fraction * scrollTargetHeight(scrollTarget()));
   }
 
   /** Small transient toast at the bottom center; auto-removes after TOAST_MS. */
@@ -350,10 +431,10 @@
   const ACTIONS_IMPL = {
     scrollDown: () => scrollByInstant(60),
     scrollUp: () => scrollByInstant(-60),
-    halfPageDown: () => scrollByInstant(window.innerHeight / 2),
-    halfPageUp: () => scrollByInstant(-window.innerHeight / 2),
-    scrollTop: () => scrollToInstant(0),
-    scrollBottom: () => scrollToInstant(document.documentElement.scrollHeight),
+    halfPageDown: () => scrollByPage(0.5),
+    halfPageUp: () => scrollByPage(-0.5),
+    scrollTop: () => scrollToEdge('top'),
+    scrollBottom: () => scrollToEdge('bottom'),
     back: () => history.back(),
     forward: () => history.forward(),
     prevTab: () => sendTab('prev'),
