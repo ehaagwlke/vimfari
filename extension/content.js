@@ -354,9 +354,9 @@
     for (const h of hintMode.hints) h.label.style.display = h.code.indexOf(hintMode.typed) === 0 ? 'block' : 'none';
   }
 
-  /** Activate a chosen hint: f => focus/click, F => new background tab / click. */
-  function activateHint(h) {
-    const el = h.el, newTab = hintMode.newTab;
+  /** Activate a chosen hint: f => focus/click, F or Shift+code => new background tab / click. */
+  function activateHint(h, openNewTab) {
+    const el = h.el, newTab = !!openNewTab || hintMode.newTab;
     exitHints();
     if (newTab) {
       if (el.tagName === 'A' && el.href) sendTab('newtab', { url: el.href });
@@ -389,7 +389,7 @@
     });
 
     document.documentElement.appendChild(overlay);
-    hintMode = { newTab: !!newTab, overlay, hints, typed: '', frame: 0 };
+    hintMode = { newTab: !!newTab, overlay, hints, typed: '', shift: false, frame: 0 };
     window.addEventListener('scroll', onHintViewChange, true);  // capture: also inner scrollers
     window.addEventListener('resize', onHintViewChange, true);
     refreshHints();
@@ -404,12 +404,14 @@
       return true;
     }
     // Any single letter extends the prefix (case-insensitive: Shift may still be held after F).
+    // Typing a letter with Shift held (an uppercase key) opens the link in a new background tab.
     if (key.length === 1 && /[a-z]/i.test(key)) {
+      if (key !== key.toLowerCase()) hintMode.shift = true;
       hintMode.typed += key.toLowerCase();
       const matches = hintMode.hints.filter((h) => h.code.indexOf(hintMode.typed) === 0);
       if (!matches.length) { hintMode.typed = hintMode.typed.slice(0, -1); return true; } // dead end
       refreshHints();
-      if (matches.length === 1 && matches[0].code === hintMode.typed) activateHint(matches[0]);
+      if (matches.length === 1 && matches[0].code === hintMode.typed) activateHint(matches[0], hintMode.newTab || hintMode.shift);
       return true;
     }
     return false;
