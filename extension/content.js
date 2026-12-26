@@ -380,7 +380,7 @@
     const hints = [];
     targets.forEach(({ el, anchor }, i) => {
       const label = document.createElement('div');
-      label.textContent = codes[i];
+      label.textContent = newTab ? codes[i].toUpperCase() : codes[i];
       label.style.cssText = 'position:fixed;z-index:' + Z_MAX + ';background:#ffff00;color:#000;font:bold 12px/1.2 monospace;padding:1px 3px;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,0.4);pointer-events:none;white-space:nowrap;';
       label.style.left = Math.max(0, anchor.left) + 'px';
       label.style.top = Math.max(0, anchor.top) + 'px';
